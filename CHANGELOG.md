@@ -1,0 +1,41 @@
+# Changelog — Libras Ao Vivo
+
+## 5.9.0 — 25/12/2026
+
+Melhorias a partir da auditoria da 5.8.0, mantendo a regra central: nenhum gesto fabricado é apresentado como Libras.
+
+### Conversa nos dois sentidos
+- Nova seção **Responder por voz**: texto → fala em pt-BR, frases rápidas, velocidade da voz e parar.
+- Legenda com tamanho ajustável (A−/A+), persistido no aparelho.
+- Confiança do reconhecimento exibida quando o navegador informa.
+- Aviso de privacidade do reconhecimento de voz na própria tela.
+
+### Sinal real em destaque
+- Vídeo real subiu para a seção 2 (antes ficava depois do laboratório de avatar, fora da primeira tela no celular); avatar virou seção recolhida no fim.
+- Repetir sinal, limpar fila, velocidade do vídeo (0,75×/1×/1,25×), Esc para reduzir o sinalizante.
+- Fila limitada a 12 sinais para a conversa não atrasar; vídeo que não carrega em 15 s é pulado com aviso, sem travar a fila.
+- Antecipação por resultado provisório corrigida por contagem: palavra repetida de verdade não é mais engolida pela deduplicação.
+
+### Busca mais próxima da fala
+- Plural/singular e formas faladas comuns encontram o termo cadastrado (ex.: “cachorros”, “obrigada”, “quero”, “preciso”).
+- Palavras de ligação (de, a, para, com…) não inflam mais a lista de “sem vídeo”.
+- Biblioteca com filtros Todos / Com vídeo / Planejados e cobertura percentual honesta.
+
+### Biblioteca que não se perde
+- Cadastro com prévia do vídeo, confirmação ao substituir/excluir e metadados de revisão linguística, variante/região e quem revisou.
+- **Backup exportável/importável** da biblioteca local (JSON com vídeos e metadados), com validação.
+- Registros locais inválidos são ignorados sem quebrar o carregamento; uso de armazenamento exibido.
+- Banco local e animações salvas das versões anteriores são reaproveitados.
+
+### Avatar (laboratório)
+- Desfazer pose, limpar sequência, zerar articulações, importar JSON exportado, reprodução uma vez por padrão (repetir é opção), respeito a “reduzir movimento”, validação de nomes e valores.
+
+### Base
+- PWA instalável (manifest + ícones + service worker para a casca do app).
+- CSP, `referrer` restrito, acessibilidade reforçada (aria-live, foco visível, alvos de toque, rótulos).
+- Código formatado e comentado; testes automatizados em `testes/testes.js`.
+- Numeração das seções corrigida (havia dois “3 ·”).
+
+## 5.8.0
+
+Versão auditada: escuta/legenda, 1 vídeo real de exemplo, 113 termos planejados, biblioteca local em IndexedDB e laboratório de avatar.

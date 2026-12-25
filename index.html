@@ -1,0 +1,1149 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1531">
+<meta name="description" content="Libras Ao Vivo: legenda ao vivo, vídeos reais de sinais cadastrados e resposta por voz. Protótipo de apoio à acessibilidade; não substitui intérprete de Libras.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self' blob: https://upload.wikimedia.org; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Libras Ao Vivo 5.9.0 • Legenda, vídeos reais e resposta por voz</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="canonical" href="https://libras-ao-vivo.limavirtual.com.br/">
+<meta property="og:title" content="Libras Ao Vivo 5.9.0">
+<meta property="og:description" content="Legenda ao vivo, vídeos reais de sinais cadastrados e resposta por voz. Protótipo de apoio à acessibilidade; não substitui intérprete de Libras.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://libras-ao-vivo.limavirtual.com.br/">
+<meta property="og:image" content="https://libras-ao-vivo.limavirtual.com.br/icon-512.png">
+<link rel="icon" href="icon-192.png" type="image/png">
+<style>
+:root{color-scheme:dark;font:16px system-ui,-apple-system,"Segoe UI",sans-serif;background:#081226;color:#e9f2ff}
+*{box-sizing:border-box}
+body{margin:0}
+header{background:linear-gradient(110deg,#142852,#102348);border-bottom:1px solid #34547a;padding:17px max(15px,calc((100vw - 1180px)/2))}
+header h1{margin:0;font-size:clamp(23px,4vw,33px)}
+header p{margin:5px 0;color:#afcaef}
+.badge{display:inline-block;border:1px solid #e8b667;color:#ffe0a1;border-radius:30px;padding:3px 10px;font-size:12px;font-weight:700}
+main{max-width:1180px;margin:auto;padding:16px;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.panel{background:#132746;border:1px solid #345176;border-radius:17px;padding:17px;min-width:0}
+.panel.wide{grid-column:1/-1}
+.panel h2{font-size:18px;margin:0 0 12px}
+.panel h3{font-size:15px;margin:16px 0 8px}
+button,input,textarea,select{font:inherit}
+button{border:0;border-radius:11px;background:#3b74ed;color:#fff;padding:12px 13px;font-weight:700;cursor:pointer;min-height:44px}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.alt{background:#30496e}
+button[aria-pressed="true"]{outline:3px solid #69ddad;outline-offset:1px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #ffce78;outline-offset:2px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}
+label{font-weight:650;display:block;margin:10px 0 5px}
+.field{width:100%;border:1px solid #56729a;border-radius:10px;background:#0c1931;color:#fff;padding:11px}
+.status{background:#071a31;border-radius:10px;padding:12px;min-height:50px;color:#c8dcfc}
+.warning{background:#352a1a;color:#ffe0a1;border-left:4px solid #fac167;padding:11px;border-radius:7px;font-size:14px;margin:12px 0}
+.note{background:#0b2a3a;color:#c9ecff;border-left:4px solid #4db6e2;padding:11px;border-radius:7px;font-size:14px;margin:12px 0}
+.transcript{background:#07172d;padding:14px;border-radius:12px;min-height:110px;font-size:27px;line-height:1.3;word-break:break-word}
+.subtle{color:#acc4e9}
+.meter-wrap{height:8px;background:#273f64;border-radius:8px;overflow:hidden;margin:12px 0 4px}
+#meter{height:100%;width:0%;background:#69ddad;transition:width .08s linear}
+.viewer{position:relative;background:#070e1c;border-radius:13px;min-height:290px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+video{width:100%;max-height:58vh;background:#000;display:none;object-fit:contain}
+.viewer.show video{display:block}
+.viewer.expanded{min-height:64vh}
+.viewer.expanded video{max-height:70vh}
+.switch{display:flex;align-items:center;gap:9px;margin-top:10px;font-weight:600}
+.switch input{width:20px;height:20px;flex:0 0 auto}
+.viewer.loading:after{content:"Carregando sinal…";position:absolute;bottom:12px;left:12px;background:#102d50ed;padding:7px 11px;border-radius:8px;font-size:13px}
+.placeholder{text-align:center;padding:25px}
+.placeholder svg{height:115px;width:115px}
+.term{font-size:23px;font-weight:800;margin:12px 0 3px}
+.metric{font-size:13px;color:#b5d1f4}
+.list{display:flex;flex-wrap:wrap;gap:7px;max-height:250px;overflow:auto;margin:10px 0}
+.chip{font-size:13px;border:1px solid #52729c;background:#213f67;border-radius:30px;padding:7px 10px;cursor:pointer;min-height:38px}
+.chip.real{background:#155e52;border-color:#249986}
+.chip.unavailable{background:#24334c;color:#d2ddec}
+.scroll{max-height:160px;overflow:auto;background:#0b1c33;padding:9px;border-radius:10px;white-space:pre-wrap}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+small{font-size:12px}
+.hidden{display:none!important}
+a{color:#a9d7ff}
+footer{text-align:center;color:#9db5d5;padding:25px}
+.sticky{position:sticky;top:12px}
+details.panel summary{cursor:pointer;font-size:18px;font-weight:800;min-height:44px;display:flex;align-items:center}
+.preview-video{display:block;max-height:220px;border-radius:10px;margin-top:8px}
+.avatar-stage{background:radial-gradient(circle at 50% 18%,#315e90,#07172e 72%);border:1px solid #6485b1;border-radius:18px;min-height:340px;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.avatar-stage svg{max-width:340px;width:100%;height:335px}
+.avatar-caption{position:absolute;bottom:9px;left:10px;right:10px;background:#07182be8;padding:7px 9px;border-radius:9px;font-size:12px;text-align:center}
+.avatar-tools{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.avatar-tools label{font-size:13px}
+.avatar-tools input[type=range]{width:100%;min-height:32px}
+.avatar-tools input,.avatar-tools select{max-width:100%}
+.avatar-note{border-left:4px solid #e8b667;background:#3b3027;padding:10px;border-radius:6px;font-size:13px}
+.avatar-stage [data-joint]{transition:transform .26s ease}
+.avatar-stage .blink{animation:blink 5s infinite;transform-origin:center}
+@keyframes blink{0%,93%,97%,100%{transform:scaleY(1)}95%{transform:scaleY(.15)}}
+@media(max-width:820px){main{grid-template-columns:1fr}.panel{padding:14px}.viewer{min-height:240px}.split{grid-template-columns:1fr}.sticky{position:static}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}.avatar-stage .blink{animation:none}}
+@media print{button,details.panel{display:none!important}body{background:#fff;color:#000}.panel{border-color:#999;background:#fff}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🤟 Libras Ao Vivo <span style="color:#90c5ff">5.9.0</span></h1>
+  <p>Legenda ao vivo → vídeo real do sinal, quando existir → resposta por voz</p>
+  <span class="badge">Protótipo de apoio · não substitui intérprete de Libras</span>
+</header>
+<main>
+  <section class="panel" aria-labelledby="h-escuta">
+    <h2 id="h-escuta">1 · Escuta e legendas</h2>
+    <div class="warning"><b>Importante:</b> o sistema não fabrica gestos. Um sinal aparece apenas quando há um vídeo registrado. Vídeo isolado de palavra não constitui tradução contextual de Libras.</div>
+    <div class="note"><b>Privacidade:</b> o reconhecimento de voz é do navegador e pode enviar o áudio ao provedor dele. O histórico fica só nesta sessão, até você exportar ou limpar. Peça autorização de quem for gravado/transcrito.</div>
+    <label class="switch"><input type="checkbox" id="early" checked> Antecipar sinal quando a palavra for reconhecida (resultado provisório)</label>
+    <div class="actions">
+      <button type="button" id="start">🎙 Iniciar escuta</button>
+      <button type="button" id="stop" class="alt" disabled>■ Parar</button>
+      <button type="button" id="test" class="alt">🔊 Testar microfone</button>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite">Pronto. Em celulares, publique em HTTPS e autorize o microfone.</div>
+    <div class="meter-wrap" aria-hidden="true"><div id="meter"></div></div>
+    <small id="meterText" class="subtle">Medidor do microfone desligado.</small>
+    <h3>Legenda ao vivo</h3>
+    <div id="transcript" class="transcript" aria-live="polite">Aguardando fala…</div>
+    <p id="interim" class="subtle"></p>
+    <p id="recogInfo" class="metric"></p>
+    <div class="actions" aria-label="Tamanho da legenda">
+      <button type="button" id="captionMinus" class="alt" aria-label="Diminuir tamanho da legenda">A−</button>
+      <button type="button" id="captionPlus" class="alt" aria-label="Aumentar tamanho da legenda">A+</button>
+    </div>
+    <label for="typed">Digitar para testar sem microfone</label>
+    <textarea id="typed" class="field" rows="2" maxlength="500" placeholder="Experimente: cachorro; ou uma frase com cachorro"></textarea>
+    <div class="actions">
+      <button type="button" id="send">▶ Procurar e reproduzir</button>
+      <button type="button" id="clear" class="alt">Limpar conversa e fila</button>
+      <button type="button" id="export" class="alt">Exportar transcrição</button>
+    </div>
+    <h3>Histórico desta sessão</h3>
+    <div id="history" class="scroll subtle">Nenhum registro.</div>
+    <h3>Estado do aparelho</h3>
+    <p id="diagnostics" class="metric">Verificando…</p>
+  </section>
+
+  <section class="panel sticky" aria-labelledby="h-sinal">
+    <h2 id="h-sinal">2 · Sinalização real em vídeo</h2>
+    <div class="viewer" id="viewer">
+      <div class="placeholder" id="placeholder">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="12" y="12" width="96" height="96" rx="25" fill="#193760"/><circle cx="60" cy="40" r="17" fill="#72b4ef"/><path d="M27 94 Q28 61 60 62 Q92 61 93 94" fill="#72b4ef"/><path d="M60 82 L82 51" stroke="#f5c6a1" stroke-width="12" stroke-linecap="round"/></svg>
+        <p>Um vídeo real aparecerá aqui.</p>
+        <small>Este ícone não é sinal nem intérprete de Libras.</small>
+      </div>
+      <video id="video" playsinline controls preload="metadata" aria-label="Vídeo do sinal em Libras"></video>
+    </div>
+    <div class="term" id="current" aria-live="polite">Aguardando...</div>
+    <p class="metric" id="origin">Nenhum sinal ativo</p>
+    <div class="actions">
+      <button type="button" id="focus" class="alt" aria-pressed="false">⛶ Ampliar sinalizante</button>
+      <button type="button" id="replay" class="alt">↺ Repetir sinal</button>
+      <button type="button" id="next" class="alt">⏭ Próximo</button>
+      <button type="button" id="pause" class="alt" aria-pressed="false">⏸ Pausar fila</button>
+      <button type="button" id="clearQueue" class="alt">Limpar fila</button>
+    </div>
+    <label for="speed">Velocidade do vídeo</label>
+    <select id="speed" class="field">
+      <option value="0.75">0,75× — mais devagar</option>
+      <option value="1" selected>1× — normal</option>
+      <option value="1.25">1,25× — mais rápido</option>
+    </select>
+    <p class="metric" id="coverage" aria-live="polite">Cobertura: somente vídeos cadastrados</p>
+    <p class="metric" id="queue" aria-live="polite">Fila vazia.</p>
+  </section>
+
+  <section class="panel wide" aria-labelledby="h-biblioteca">
+    <h2 id="h-biblioteca">3 · Biblioteca de sinais</h2>
+    <label for="search">Pesquisar termos cadastrados e planejados</label>
+    <input id="search" class="field" type="search" placeholder="Ex.: carro, água, cachorro" autocomplete="off">
+    <div class="actions" role="group" aria-label="Filtrar biblioteca">
+      <button type="button" class="alt filterBtn" data-filter="all" aria-pressed="true">Todos</button>
+      <button type="button" class="alt filterBtn" data-filter="real" aria-pressed="false">▶ Com vídeo</button>
+      <button type="button" class="alt filterBtn" data-filter="planned" aria-pressed="false">○ Planejados</button>
+    </div>
+    <p class="metric" id="stats"></p>
+    <p class="subtle">🟢 Verde: vídeo disponível. Cinza: termo planejado, ainda sem sinal. Para outros termos, é necessário incorporar vídeos autênticos com direitos de uso.</p>
+    <div id="catalog" class="list"></div>
+    <p class="metric" id="storageInfo"></p>
+  </section>
+
+  <section class="panel" aria-labelledby="h-responder">
+    <h2 id="h-responder">4 · Responder por voz</h2>
+    <p class="subtle">Para a conversa ir nos dois sentidos: escreva (ou toque numa frase) e o aparelho fala em português para a pessoa ouvinte.</p>
+    <div class="actions" id="quickPhrases" aria-label="Frases rápidas"></div>
+    <label for="replyText">Sua resposta</label>
+    <textarea id="replyText" class="field" rows="3" maxlength="500" placeholder="Ex.: Pode repetir mais devagar, por favor?"></textarea>
+    <p class="metric"><span id="replyCount">0</span>/500 caracteres</p>
+    <label for="replyRate">Velocidade da voz</label>
+    <select id="replyRate" class="field">
+      <option value="0.85">Devagar</option>
+      <option value="1" selected>Normal</option>
+      <option value="1.15">Rápida</option>
+    </select>
+    <div class="actions">
+      <button type="button" id="speak">🔊 Falar resposta</button>
+      <button type="button" id="stopSpeak" class="alt">■ Parar voz</button>
+    </div>
+    <p class="metric" id="ttsStatus" role="status" aria-live="polite"></p>
+    <small class="subtle">A voz é a do aparelho/navegador e pode usar serviço online, conforme a voz escolhida pelo sistema.</small>
+  </section>
+
+  <section class="panel" aria-labelledby="h-ampliar">
+    <h2 id="h-ampliar">5 · Ampliar biblioteca com vídeos reais</h2>
+    <label for="word">Palavra ou expressão</label>
+    <input class="field" id="word" maxlength="80" placeholder="Ex.: carro">
+    <label for="media">Vídeo MP4, WebM ou OGV (máx. 40 MB)</label>
+    <input class="field" id="media" type="file" accept="video/mp4,video/webm,video/ogg,.ogv">
+    <div id="previewWrap" class="hidden">
+      <video id="previewVideo" class="preview-video" controls playsinline preload="metadata" aria-label="Prévia do vídeo selecionado"></video>
+      <p class="metric" id="previewInfo"></p>
+    </div>
+    <label for="credit">Autoria / origem / licença (obrigatório)</label>
+    <input class="field" id="credit" maxlength="200" placeholder="Ex.: autorização do intérprete; licença e link">
+    <div class="split">
+      <div>
+        <label for="review">Revisão linguística</label>
+        <select id="review" class="field">
+          <option value="não revisado">Não revisado</option>
+          <option value="revisado por pessoa surda fluente">Revisado por pessoa surda fluente</option>
+          <option value="revisado por intérprete de Libras">Revisado por intérprete de Libras</option>
+          <option value="revisado por pessoa surda fluente e intérprete">Revisado por pessoa surda fluente e intérprete</option>
+        </select>
+      </div>
+      <div>
+        <label for="variant">Variante / região (opcional)</label>
+        <input class="field" id="variant" maxlength="80" placeholder="Ex.: uso nacional; RS; contexto escolar">
+      </div>
+    </div>
+    <label for="validator">Quem revisou (opcional)</label>
+    <input class="field" id="validator" maxlength="120" placeholder="Nome ou identificação de quem validou">
+    <div class="actions">
+      <button type="button" id="save">Adicionar à biblioteca local</button>
+      <button type="button" id="remove" class="alt">Excluir termo local</button>
+    </div>
+    <h3>Backup da biblioteca local</h3>
+    <p class="subtle">Os vídeos ficam neste navegador. Exporte o backup para não perder a biblioteca ao trocar de aparelho ou limpar o navegador. O arquivo contém os vídeos: guarde com o mesmo cuidado das autorizações.</p>
+    <div class="actions">
+      <button type="button" id="backupExport" class="alt">⬇ Exportar backup (JSON)</button>
+    </div>
+    <label for="backupImport">Importar backup (JSON exportado daqui)</label>
+    <input class="field" id="backupImport" type="file" accept="application/json,.json">
+    <p class="status" id="formStatus" role="status" aria-live="polite">Nenhum vídeo novo nesta sessão.</p>
+    <p class="subtle">Não há upload para servidor próprio. Solicite autorização dos participantes e valide os sinais com usuários surdos e especialistas. Sinal pode variar por região e contexto.</p>
+  </section>
+
+  <details class="panel wide">
+    <summary>6 · Avatar articulado — laboratório (não é Libras)</summary>
+    <div class="avatar-note" style="margin-top:12px"><b>Atenção:</b> este avatar usa movimentos didáticos <b>não validados como sinais de Libras</b>. A sinalização autêntica segue nos vídeos acima. Não use animações genéricas como interpretação.</div>
+    <div class="avatar-stage" id="avatarStage" style="margin-top:12px">
+      <svg viewBox="0 0 330 350" role="img" aria-label="Avatar ilustrativo com braços e dedos articulados"><defs><linearGradient id="shirt" x2="1" y2="1"><stop stop-color="#4e9dee"/><stop offset="1" stop-color="#2058a1"/></linearGradient></defs><ellipse cx="165" cy="336" rx="90" ry="11" fill="#071022" opacity=".5"/><path d="M82 348 L84 188 Q112 156 165 160 Q218 156 246 188 L248 348Z" fill="url(#shirt)" stroke="#a0d1ff" stroke-width="2"/><path d="M153 147v31q12 16 24 0v-31" fill="#d99f7c"/><ellipse cx="165" cy="103" rx="52" ry="65" fill="#eac0a2" stroke="#a96e51" stroke-width="2"/><path d="M113 98 Q102 32 159 30 Q224 31 215 102 Q199 73 173 69 Q145 88 113 98" fill="#1c263c"/><g class="blink"><ellipse cx="145" cy="110" rx="5" ry="3" fill="#192437"/><ellipse cx="186" cy="110" rx="5" ry="3" fill="#192437"/></g><path d="M164 114v17" stroke="#ae775c" stroke-width="2"/><path d="M149 145Q165 153 181 145" stroke="#924e51" stroke-width="3" fill="none" stroke-linecap="round"/><g id="leftShoulder" data-joint="shoulder"><path d="M91 190 L68 249" stroke="#edbfa0" stroke-width="26" stroke-linecap="round"/><g id="leftElbow" data-joint="elbow"><path d="M68 249 L104 294" stroke="#e7b495" stroke-width="21" stroke-linecap="round"/><g id="leftHand" data-joint="hand"><rect x="90" y="284" width="28" height="33" rx="12" fill="#f2c5a6" stroke="#c7896b"/><g stroke="#f2c5a6" stroke-width="6" stroke-linecap="round"><path d="M94 293l-9 -15"/><path d="M100 289l-4 -18"/><path d="M107 289l4 -17"/><path d="M114 294l11 -10"/></g></g></g></g><g id="rightShoulder" data-joint="shoulder"><path d="M239 190 L264 249" stroke="#edbfa0" stroke-width="26" stroke-linecap="round"/><g id="rightElbow" data-joint="elbow"><path d="M264 249 L225 294" stroke="#e7b495" stroke-width="21" stroke-linecap="round"/><g id="rightHand" data-joint="hand"><rect x="210" y="284" width="28" height="33" rx="12" fill="#f2c5a6" stroke="#c7896b"/><g stroke="#f2c5a6" stroke-width="6" stroke-linecap="round"><path d="M214 292l-10 -11"/><path d="M221 288l-2 -18"/><path d="M228 290l5 -18"/><path d="M235 294l10 -12"/></g></g></g></g></svg>
+      <div id="avatarCaption" class="avatar-caption">Movimentos de demonstração; nenhum sinal de Libras validado.</div>
+    </div>
+    <h3>Laboratório de poses</h3>
+    <div class="avatar-tools">
+      <label>Ombro esquerdo <input type="range" id="ls" min="-110" max="110" value="0" aria-label="Ombro esquerdo"></label>
+      <label>Ombro direito <input type="range" id="rs" min="-110" max="110" value="0" aria-label="Ombro direito"></label>
+      <label>Cotovelo esquerdo <input type="range" id="le" min="-110" max="110" value="0" aria-label="Cotovelo esquerdo"></label>
+      <label>Cotovelo direito <input type="range" id="re" min="-110" max="110" value="0" aria-label="Cotovelo direito"></label>
+      <label>Mão esquerda <input type="range" id="lh" min="-80" max="80" value="0" aria-label="Mão esquerda"></label>
+      <label>Mão direita <input type="range" id="rh" min="-80" max="80" value="0" aria-label="Mão direita"></label>
+    </div>
+    <label for="avatarTerm">Nome da demonstração (não é sinal validado)</label>
+    <input class="field" id="avatarTerm" maxlength="80" placeholder="Ex.: exercício de braços">
+    <div class="actions">
+      <button type="button" id="poseAdd">＋ Adicionar pose</button>
+      <button type="button" id="poseUndo" class="alt">Desfazer última</button>
+      <button type="button" id="poseClear" class="alt">Limpar poses</button>
+      <button type="button" id="poseReset" class="alt">Zerar articulações</button>
+      <button type="button" id="posePlay" class="alt">▶ Reproduzir poses</button>
+      <button type="button" id="poseSave" class="alt">Salvar sequência</button>
+      <button type="button" id="poseExport" class="alt">Exportar JSON</button>
+    </div>
+    <label class="switch"><input type="checkbox" id="poseLoop"> Repetir animação continuamente</label>
+    <p class="metric" id="poseStatus" role="status" aria-live="polite">0 poses na sequência. Salvar permite reutilizar a animação demonstrativa neste aparelho.</p>
+    <label for="poseLibrary">Animações de laboratório</label>
+    <select class="field" id="poseLibrary"></select>
+    <div class="actions">
+      <button type="button" class="alt" id="poseLoad">Carregar</button>
+      <button type="button" class="alt" id="poseDelete">Excluir</button>
+    </div>
+    <label for="poseImportFile">Importar animação demonstrativa (JSON exportado daqui)</label>
+    <input class="field" id="poseImportFile" type="file" accept="application/json,.json">
+    <p class="subtle">O editor é um instrumento para construir a estrutura de animação. Para Libras real, grave ou importe movimentos autênticos, com revisão de intérprete e pessoas surdas fluentes. A reprodução de vídeo licenciado continua sendo a alternativa linguística mais confiável nesta versão.</p>
+  </details>
+
+  <section class="panel wide" aria-labelledby="h-fontes">
+    <h2 id="h-fontes">7 · Fontes e créditos</h2>
+    <p>Exemplo de referência “cachorro”: Fred Maranhão (2007), Wikimedia Commons, CC BY-SA 3.0; <a href="https://commons.wikimedia.org/wiki/File:Libras-cachorro.ogv" target="_blank" rel="noopener noreferrer">ver arquivo e licença</a>. O exemplo usa vídeo externo e exige conexão, salvo se for integrado em instalação com mídia licenciada. A mídia não foi alterada.</p>
+    <p class="subtle">Termos planejados são uma lista de trabalho, não uma promessa de cobertura. Antes de uso público ou comercial, valide cada sinal, a licença de cada vídeo e o contexto de uso com pessoas surdas fluentes e intérpretes.</p>
+  </section>
+</main>
+<footer>© 2026 Nailson Rodrigues de Lima · Versão 5.9.0 · Protótipo de apoio à acessibilidade · Não substitui intérprete profissional</footer>
+
+<script>
+(() => {
+'use strict';
+const VERSION = '5.9.0';
+const $ = id => document.getElementById(id);
+const norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+
+/* Lista de trabalho: termos planejados NÃO têm vídeo até serem cadastrados e validados. */
+const planned = ('oi|olá|bom dia|boa tarde|boa noite|obrigado|por favor|sim|não|carro|moto|casa|escola|trabalho|água|comida|banheiro|ajuda|médico|remédio|dor|emergência|palestra|reunião|professor|aluno|hospital|família|livro|ônibus|cachorro|gato|rua|cidade|pai|mãe|filho|amigo|saúde|educação|amor|dinheiro|tempo|hoje|amanhã|ontem|agora|depois|antes|rápido|devagar|abrir|fechar|entrar|sair|bom|ruim|feliz|triste|aprender|entender|precisar|querer|comer|beber|ir|vir|ver|escutar|falar|nome|telefone|computador|celular|internet|pessoa|criança|idoso|brasil|português|libras|acessibilidade|direito|respeito|água potável|muito obrigado|até logo|tchau|socorro|polícia|ambulância|perigo|atenção|esquerda|direita|aqui|ali|onde|quando|quem|como|porque|quanto|um|dois|três|quatro|cinco|seis|sete|oito|nove|dez').split('|');
+
+/* Formas faladas comuns apontam para o termo cadastrado. Não é tradução: só busca na biblioteca. */
+const variants = {
+  obrigada:'obrigado', quero:'querer', quer:'querer', queremos:'querer',
+  preciso:'precisar', precisa:'precisar', precisamos:'precisar',
+  entendi:'entender', entende:'entender', entendeu:'entender',
+  aprendi:'aprender', aprende:'aprender',
+  bebo:'beber', bebe:'beber', vou:'ir', vai:'ir', vamos:'ir',
+  venho:'vir', vem:'vir', vejo:'ver', escuto:'escutar', escuta:'escutar',
+  falo:'falar', fala:'falar', abro:'abrir', abre:'abrir',
+  fecho:'fechar', fecha:'fechar', entro:'entrar', entra:'entrar',
+  saio:'sair', sai:'sair'
+};
+const stopwords = new Set('a o as os um uma uns umas de do da dos das em no na nos nas para pra com por pelo pela pelos pelas e ao aos que se me te lhe meu minha seu sua este esta isso esse essa ja'.split(' '));
+
+function stem(token) {
+  if (token.length > 4 && token.endsWith('oes')) return token.slice(0, -3) + 'ao';
+  if (token.length > 4 && token.endsWith('aes')) return token.slice(0, -3) + 'ao';
+  if (token.length > 4 && /(res|les|zes)$/.test(token)) return token.slice(0, -2);
+  if (token.length > 3 && token.endsWith('s')) return token.slice(0, -1);
+  return token;
+}
+const canonicalToken = token => variants[token] || variants[stem(token)] || stem(token);
+const canonicalKey = text => norm(text).split(' ').filter(Boolean).map(canonicalToken).join(' ');
+
+const EXAMPLE = { word:'cachorro', url:'https://upload.wikimedia.org/wikipedia/commons/d/d3/Libras-cachorro.ogv', credit:'Fred Maranhão · Wikimedia Commons · CC BY-SA 3.0', review:'exemplo de referência', variant:'', validator:'', external:true, blob:null };
+const library = new Map();
+library.set(canonicalKey(EXAMPLE.word), { ...EXAMPLE });
+
+const MAX_QUEUE = 12, MAX_HISTORY = 200, MAX_VIDEO_BYTES = 40 * 1024 * 1024, STALL_MS = 15000;
+let queue = [], paused = false, active = false, revision = 0, lastItem = null, stallTimer = 0;
+let interimTimer = 0, earlyCounts = new Map(), rec = null, requested = false, running = false;
+let restarts = 0, backoff = null, history = [], localURLs = new Set();
+let testStream = null, audioCtx = null, animation = 0, catalogFilter = 'all', previewURL = '';
+
+const status = t => { $('status').textContent = t; };
+const formStatus = t => { $('formStatus').textContent = t; };
+const formatTime = () => new Date().toLocaleTimeString('pt-BR');
+const validMime = f => ['video/mp4','video/webm','video/ogg','application/ogg'].includes(f.type) ||
+  (f.type === '' && /\.(mp4|webm|ogv|ogg)$/i.test(f.name || ''));
+
+function catalog() {
+  const query = norm($('search').value);
+  const plannedKeys = new Set(planned.map(canonicalKey));
+  const allWords = [...new Set([...planned, ...[...library.values()].map(e => e.word)])];
+  const filtered = allWords.filter(word => {
+    const has = library.has(canonicalKey(word));
+    if (catalogFilter === 'real' && !has) return false;
+    if (catalogFilter === 'planned' && has) return false;
+    return norm(word).includes(query);
+  }).sort((a, b) => Number(library.has(canonicalKey(b))) - Number(library.has(canonicalKey(a))) || a.localeCompare(b, 'pt-BR'));
+  const withVideo = [...plannedKeys].filter(k => library.has(k)).length;
+  const localCount = [...library.values()].filter(e => !e.external).length;
+  $('stats').textContent = `${withVideo} de ${planned.length} termos planejados com vídeo (${Math.round(withVideo / planned.length * 100)}%) · ${localCount} vídeo(s) local(is). Somente vídeos registrados geram sinais.`;
+  const root = $('catalog');
+  root.replaceChildren();
+  if (!filtered.length) {
+    const p = document.createElement('p');
+    p.className = 'subtle';
+    p.textContent = 'Nenhum termo neste filtro.';
+    root.appendChild(p);
+    return;
+  }
+  for (const word of filtered) {
+    const entry = library.get(canonicalKey(word));
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip ' + (entry ? 'real' : 'unavailable');
+    b.textContent = (entry ? '▶ ' : '○ ') + word;
+    b.setAttribute('aria-label', entry ? `Reproduzir vídeo de ${word}` : `${word}: vídeo não disponível`);
+    b.onclick = () => entry ? process(word) : status(`O termo “${word}” ainda não possui vídeo de Libras cadastrado.`);
+    root.appendChild(b);
+  }
+}
+$('search').addEventListener('input', catalog);
+document.querySelectorAll('.filterBtn').forEach(btn => {
+  btn.onclick = () => {
+    catalogFilter = btn.dataset.filter;
+    document.querySelectorAll('.filterBtn').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    catalog();
+  };
+});
+
+$('focus').onclick = () => {
+  const e = $('viewer');
+  e.classList.toggle('expanded');
+  const expanded = e.classList.contains('expanded');
+  $('focus').textContent = expanded ? '↙ Reduzir sinalizante' : '⛶ Ampliar sinalizante';
+  $('focus').setAttribute('aria-pressed', String(expanded));
+  if (expanded) e.scrollIntoView({ block:'center' });
+};
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('viewer').classList.contains('expanded')) $('focus').click();
+});
+
+function historyDraw() {
+  $('history').textContent = history.length ? history.map(x => x.time + '  ' + x.text).join('\n') : 'Nenhum registro.';
+}
+function queueDraw() {
+  $('queue').textContent = queue.length ? 'A seguir: ' + queue.map(x => x.word).join(' → ') : 'Fila vazia.';
+}
+function clearStall() { clearTimeout(stallTimer); stallTimer = 0; }
+function clearScreen() {
+  clearStall();
+  $('viewer').classList.remove('show', 'loading');
+  $('placeholder').classList.remove('hidden');
+  const v = $('video');
+  v.pause();
+  v.removeAttribute('src');
+  v.load();
+}
+function enqueue(items) {
+  const room = Math.max(0, MAX_QUEUE - queue.length - (active ? 1 : 0));
+  const accepted = items.slice(0, room).map(item => ({ ...item }));
+  queue.push(...accepted);
+  return items.length - accepted.length;
+}
+function step() {
+  if (paused || active) return;
+  const item = queue.shift();
+  queueDraw();
+  if (!item) {
+    $('current').textContent = 'Aguardando...';
+    $('origin').textContent = 'Nenhum sinal ativo';
+    return;
+  }
+  active = true;
+  lastItem = item;
+  const token = ++revision;
+  $('current').textContent = item.word.toUpperCase();
+  const reviewInfo = [item.review, item.variant, item.validator ? 'revisão: ' + item.validator : ''].filter(Boolean).join(' · ');
+  $('origin').textContent = item.credit + (reviewInfo ? ' · ' + reviewInfo : '') + ' · ' + (item.external ? 'requer internet' : 'armazenado localmente');
+  $('placeholder').classList.add('hidden');
+  $('viewer').classList.add('show', 'loading');
+  const v = $('video');
+  v.src = item.url;
+  v.playbackRate = Number($('speed').value) || 1;
+  clearStall();
+  stallTimer = setTimeout(() => {
+    if (token !== revision || !active) return;
+    status(`O vídeo de “${item.word}” demorou demais para carregar e foi pulado. Verifique conexão e compatibilidade.`);
+    finish(token);
+  }, STALL_MS);
+  v.onplaying = () => { clearStall(); $('viewer').classList.remove('loading'); };
+  v.onloadeddata = () => { $('viewer').classList.remove('loading'); };
+  v.onended = () => finish(token);
+  v.onerror = () => {
+    if (token !== revision) return;
+    status('Falha na reprodução de ' + item.word + '. Verifique conexão e compatibilidade do vídeo.');
+    finish(token);
+  };
+  v.play().catch(() => {
+    status('Toque em ▶ no vídeo para liberar a reprodução automática.');
+  });
+}
+function finish(token) {
+  if (token !== revision) return;
+  active = false;
+  clearScreen();
+  step();
+}
+function extract(text) {
+  const tokens = norm(text).split(' ').filter(Boolean);
+  const matched = [], missing = [];
+  const keys = [...library.keys()].sort((a, b) => b.split(' ').length - a.split(' ').length || b.length - a.length);
+  for (let i = 0; i < tokens.length;) {
+    const found = keys.find(k => tokens.slice(i, i + k.split(' ').length).map(canonicalToken).join(' ') === k);
+    if (found) {
+      matched.push(library.get(found));
+      i += found.split(' ').length;
+    } else {
+      if (!stopwords.has(tokens[i]) && !missing.includes(tokens[i])) missing.push(tokens[i]);
+      i++;
+    }
+  }
+  return { matched, missing };
+}
+function process(text, spoken = false, confidence = null) {
+  text = String(text || '').trim();
+  if (!text) return;
+  $('transcript').textContent = text;
+  $('interim').textContent = '';
+  $('recogInfo').textContent = (spoken && confidence) ? `Confiança do reconhecimento: ${Math.round(confidence * 100)}%. Confira a legenda antes de confiar no sinal.` : '';
+  history.push({ time: formatTime(), text });
+  if (history.length > MAX_HISTORY) history = history.slice(-MAX_HISTORY);
+  historyDraw();
+  const { matched, missing } = extract(text);
+  let toQueue = matched;
+  if (spoken && earlyCounts.size) {
+    const remaining = new Map(earlyCounts);
+    toQueue = matched.filter(m => {
+      const k = canonicalKey(m.word);
+      const n = remaining.get(k) || 0;
+      if (n > 0) { remaining.set(k, n - 1); return false; }
+      return true;
+    });
+  }
+  const dropped = enqueue(toQueue);
+  $('coverage').textContent = `Cobertura desta fala: ${matched.length} vídeo(s) de sinais isolados, ${missing.length} palavra(s) relevante(s) sem vídeo${dropped ? `, ${dropped} fora da fila (limite de ${MAX_QUEUE} para não atrasar a conversa)` : ''}. Não é interpretação gramatical.`;
+  if (spoken) earlyCounts.clear();
+  queueDraw();
+  if (!matched.length) status('Fala transcrita. Nenhum vídeo de Libras disponível para esta frase.');
+  else status(`${matched.length} vídeo(s) encontrado(s). Termos sem vídeo: ${missing.length ? missing.join(', ') : 'nenhum'}. Isto NÃO é tradução contextual de Libras.`);
+  step();
+}
+$('send').onclick = () => process($('typed').value);
+$('typed').addEventListener('keydown', e => { if (e.key === 'Enter' && e.ctrlKey) process($('typed').value); });
+$('next').onclick = () => { revision++; active = false; clearScreen(); step(); };
+$('replay').onclick = () => {
+  if (!lastItem) return status('Nenhum sinal reproduzido ainda para repetir.');
+  if (queue.length >= MAX_QUEUE) return status('Fila cheia. Aguarde ou limpe a fila para repetir.');
+  queue.unshift({ ...lastItem });
+  queueDraw();
+  status(`“${lastItem.word}” entrará de novo ${active ? 'logo após o sinal atual' : 'agora'}.`);
+  step();
+};
+$('clearQueue').onclick = () => { queue = []; queueDraw(); status('Fila limpa. O sinal atual, se houver, continua.'); };
+$('speed').addEventListener('change', () => { $('video').playbackRate = Number($('speed').value) || 1; });
+$('pause').onclick = () => {
+  paused = !paused;
+  $('pause').textContent = paused ? '▶ Retomar fila' : '⏸ Pausar fila';
+  $('pause').setAttribute('aria-pressed', String(paused));
+  if (!paused && !active) step();
+  else if (paused && active) $('video').pause();
+  else if (!paused && active) $('video').play().catch(() => {});
+};
+$('clear').onclick = () => {
+  revision++;
+  queue = []; active = false; paused = false; history = []; lastItem = null;
+  earlyCounts.clear();
+  $('pause').textContent = '⏸ Pausar fila';
+  $('pause').setAttribute('aria-pressed', 'false');
+  clearScreen(); queueDraw(); historyDraw();
+  $('transcript').textContent = 'Aguardando fala…';
+  $('coverage').textContent = 'Cobertura: somente vídeos cadastrados';
+  $('interim').textContent = '';
+  $('recogInfo').textContent = '';
+  $('current').textContent = 'Aguardando...';
+  $('origin').textContent = 'Nenhum sinal ativo';
+  status('Conversa e fila limpas.');
+};
+function download(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+$('export').onclick = () => {
+  if (!history.length) return status('Nada para exportar: o histórico desta sessão está vazio.');
+  download(new Blob([history.map(x => x.time + ' — ' + x.text).join('\n')], { type:'text/plain;charset=utf-8' }), 'libras-ao-vivo-transcricao.txt');
+  status('Transcrição exportada. Ela pode conter falas de outras pessoas: guarde com cuidado.');
+};
+
+/* Tamanho da legenda */
+let captionSize = 27;
+try { captionSize = Math.min(42, Math.max(19, Number(localStorage.getItem('libras-caption-size')) || 27)); } catch (e) {}
+function applyCaption() {
+  $('transcript').style.fontSize = captionSize + 'px';
+  try { localStorage.setItem('libras-caption-size', String(captionSize)); } catch (e) {}
+}
+$('captionMinus').onclick = () => { captionSize = Math.max(19, captionSize - 3); applyCaption(); };
+$('captionPlus').onclick = () => { captionSize = Math.min(42, captionSize + 3); applyCaption(); };
+applyCaption();
+
+/* Biblioteca local (IndexedDB). Nome do banco mantido das versões anteriores para não perder vídeos já salvos. */
+let db = null;
+const openDB = () => new Promise(resolve => {
+  if (!window.indexedDB) return resolve(null);
+  let req;
+  try { req = indexedDB.open('libras-real-v56', 1); } catch (e) { return resolve(null); }
+  req.onupgradeneeded = () => req.result.createObjectStore('videos', { keyPath:'key' });
+  req.onsuccess = () => resolve(req.result);
+  req.onerror = () => resolve(null);
+  req.onblocked = () => resolve(null);
+});
+async function loadDB() {
+  db = await openDB();
+  if (!db) { diagnostics(); return; }
+  const tx = db.transaction('videos', 'readonly');
+  const req = tx.objectStore('videos').getAll();
+  req.onsuccess = () => {
+    let ignored = 0;
+    for (const r of req.result || []) {
+      if (!r || typeof r.word !== 'string' || !(r.blob instanceof Blob)) { ignored++; continue; }
+      const key = canonicalKey(r.word);
+      if (!key) { ignored++; continue; }
+      const old = library.get(key);
+      if (old && !old.external) { URL.revokeObjectURL(old.url); localURLs.delete(old.url); }
+      const url = URL.createObjectURL(r.blob);
+      localURLs.add(url);
+      library.set(key, {
+        word: r.word, url, blob: r.blob, credit: String(r.credit || 'origem não informada'),
+        review: String(r.review || 'revisão não informada'), variant: String(r.variant || ''),
+        validator: String(r.validator || ''), external: false
+      });
+    }
+    if (ignored) formStatus(`${ignored} registro(s) local(is) inválido(s) foram ignorados ao carregar.`);
+    catalog();
+    diagnostics();
+  };
+  req.onerror = () => { formStatus('Não foi possível ler a biblioteca local neste navegador.'); diagnostics(); };
+}
+function persist(record) {
+  return new Promise((resolve, reject) => {
+    if (!db) return reject(Error('Armazenamento local indisponível'));
+    const tx = db.transaction('videos', 'readwrite');
+    tx.objectStore('videos').put(record);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error || Error('falha ao salvar'));
+    tx.onabort = () => reject(tx.error || Error('salvamento interrompido'));
+  });
+}
+function erase(key) {
+  return new Promise((resolve, reject) => {
+    if (!db) return reject(Error('Armazenamento indisponível'));
+    const tx = db.transaction('videos', 'readwrite');
+    tx.objectStore('videos').delete(key);
+    tx.oncomplete = resolve;
+    tx.onerror = () => reject(tx.error || Error('falha ao excluir'));
+    tx.onabort = () => reject(tx.error || Error('exclusão interrompida'));
+  });
+}
+function setLocalEntry(key, entry) {
+  const old = library.get(key);
+  if (old && !old.external) { URL.revokeObjectURL(old.url); localURLs.delete(old.url); }
+  const url = URL.createObjectURL(entry.blob);
+  localURLs.add(url);
+  library.set(key, { ...entry, url, external:false });
+}
+$('media').addEventListener('change', () => {
+  const file = $('media').files && $('media').files[0];
+  if (previewURL) { URL.revokeObjectURL(previewURL); previewURL = ''; }
+  if (!file) { $('previewWrap').classList.add('hidden'); return; }
+  previewURL = URL.createObjectURL(file);
+  $('previewVideo').src = previewURL;
+  $('previewInfo').textContent = `${file.name} · ${(file.size / 1024 / 1024).toFixed(1)} MB${validMime(file) && file.size <= MAX_VIDEO_BYTES ? '' : ' · formato ou tamanho fora do aceito (MP4/WebM/OGV, até 40 MB)'}. Confira a prévia antes de salvar.`;
+  $('previewWrap').classList.remove('hidden');
+});
+$('save').onclick = async () => {
+  const word = $('word').value.trim();
+  const key = canonicalKey(word);
+  const file = $('media').files && $('media').files[0];
+  const credit = $('credit').value.trim();
+  if (!key || !file || !credit) return formStatus('Informe termo, vídeo e licença/autoria.');
+  if (!validMime(file) || file.size > MAX_VIDEO_BYTES) return formStatus('Use vídeo MP4, WebM ou OGV com no máximo 40 MB.');
+  if (!db) return formStatus('Armazenamento indisponível. Use HTTPS e um navegador compatível.');
+  const existing = library.get(key);
+  if (existing && !window.confirm(`Já existe vídeo para “${existing.word}”. Substituir pelo novo arquivo?`)) return formStatus('Substituição cancelada.');
+  const record = {
+    key, word, blob: file, credit,
+    review: $('review').value, variant: $('variant').value.trim(), validator: $('validator').value.trim(),
+    mime: file.type || '', updatedAt: new Date().toISOString()
+  };
+  try {
+    await persist(record);
+    setLocalEntry(key, record);
+    $('media').value = '';
+    $('previewWrap').classList.add('hidden');
+    if (previewURL) { URL.revokeObjectURL(previewURL); previewURL = ''; }
+    catalog(); diagnostics();
+    formStatus(`Vídeo de “${word}” salvo localmente (${record.review}). A correção linguística exige avaliação humana.`);
+  } catch (e) { formStatus('Falha ao salvar: ' + e.message); }
+};
+$('remove').onclick = async () => {
+  const word = $('word').value.trim();
+  const key = canonicalKey(word);
+  if (!key) return formStatus('Informe o termo a excluir.');
+  const existing = library.get(key);
+  if (!existing) return formStatus(`Não há vídeo cadastrado para “${word}”.`);
+  if (existing.external) return formStatus('Este é o exemplo externo de referência e não pode ser excluído daqui. Cadastre um vídeo local para substituí-lo.');
+  if (!db) return formStatus('Armazenamento indisponível.');
+  if (!window.confirm(`Excluir o vídeo local de “${existing.word}”? Exporte um backup antes se quiser guardar.`)) return formStatus('Exclusão cancelada.');
+  try {
+    await erase(key);
+    URL.revokeObjectURL(existing.url);
+    localURLs.delete(existing.url);
+    library.delete(key);
+    if (key === canonicalKey(EXAMPLE.word)) library.set(key, { ...EXAMPLE });
+    catalog(); diagnostics();
+    formStatus('Registro local removido.');
+  } catch (e) { formStatus('Falha ao excluir: ' + e.message); }
+};
+
+/* Backup da biblioteca local */
+function blobToBase64(blob) {
+  return blob.arrayBuffer().then(buffer => {
+    const bytes = new Uint8Array(buffer);
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(binary);
+  });
+}
+function base64ToBlob(base64, mime) {
+  if (typeof base64 !== 'string' || base64.length % 4 !== 0 || !/^[A-Za-z0-9+/=]+$/.test(base64)) throw Error('conteúdo inválido');
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return new Blob([bytes], { type: mime || 'video/mp4' });
+}
+$('backupExport').onclick = async () => {
+  const locals = [...library.values()].filter(e => !e.external && e.blob);
+  if (!locals.length) return formStatus('Nenhum vídeo local para exportar. O exemplo externo não entra no backup.');
+  try {
+    formStatus('Preparando backup…');
+    const itens = [];
+    for (const e of locals) {
+      itens.push({
+        word: e.word, credit: e.credit, review: e.review, variant: e.variant, validator: e.validator,
+        mime: e.blob.type || 'video/mp4', dataBase64: await blobToBase64(e.blob)
+      });
+    }
+    const backup = { tipo:'LIBRAS_AO_VIVO_BIBLIOTECA', versao: VERSION, exportadoEm: new Date().toISOString(), itens };
+    download(new Blob([JSON.stringify(backup)], { type:'application/json' }), 'libras-ao-vivo-biblioteca-backup.json');
+    formStatus(`Backup exportado com ${itens.length} vídeo(s) local(is). Guarde o arquivo junto das autorizações de uso.`);
+  } catch (e) { formStatus('Falha ao exportar backup: ' + e.message); }
+};
+$('backupImport').addEventListener('change', async () => {
+  const file = $('backupImport').files && $('backupImport').files[0];
+  $('backupImport').value = '';
+  if (!file) return;
+  if (!db) return formStatus('Armazenamento indisponível para importar.');
+  try {
+    const data = JSON.parse(await file.text());
+    if (!data || data.tipo !== 'LIBRAS_AO_VIVO_BIBLIOTECA' || !Array.isArray(data.itens)) throw Error('arquivo não é um backup desta biblioteca');
+    if (data.itens.length > 200) throw Error('backup com itens demais (máx. 200)');
+    const valid = [];
+    for (const item of data.itens) {
+      if (!item || typeof item.word !== 'string' || typeof item.credit !== 'string' || !item.credit.trim()) continue;
+      const mime = ['video/mp4','video/webm','video/ogg','application/ogg'].includes(item.mime) ? item.mime : 'video/mp4';
+      const blob = base64ToBlob(item.dataBase64, mime);
+      if (!blob.size || blob.size > MAX_VIDEO_BYTES) continue;
+      const key = canonicalKey(item.word);
+      if (!key) continue;
+      valid.push({
+        key, word: item.word.slice(0, 80), blob, credit: item.credit.slice(0, 200),
+        review: String(item.review || 'revisão não informada').slice(0, 120),
+        variant: String(item.variant || '').slice(0, 80), validator: String(item.validator || '').slice(0, 120),
+        mime, updatedAt: new Date().toISOString()
+      });
+    }
+    if (!valid.length) throw Error('nenhum item válido no backup');
+    const overwrites = valid.filter(r => library.has(r.key)).length;
+    if (!window.confirm(`Importar ${valid.length} vídeo(s)${overwrites ? `, substituindo ${overwrites} já existente(s)` : ''}?`)) return formStatus('Importação cancelada.');
+    for (const record of valid) {
+      await persist(record);
+      setLocalEntry(record.key, record);
+    }
+    catalog(); diagnostics();
+    formStatus(`Backup importado: ${valid.length} vídeo(s) na biblioteca local.`);
+  } catch (e) { formStatus('Falha ao importar backup: ' + e.message); }
+});
+
+/* Responder por voz (texto -> fala) */
+const quickPhrases = ['Olá, tudo bem?', 'Pode repetir mais devagar, por favor?', 'Não entendi. Pode escrever?', 'Um momento, por favor.', 'Obrigado pela ajuda.', 'Preciso de um intérprete de Libras.'];
+for (const phrase of quickPhrases) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'chip';
+  b.textContent = phrase;
+  b.onclick = () => { $('replyText').value = phrase; replyCount(); $('speak').focus(); };
+  $('quickPhrases').appendChild(b);
+}
+function replyCount() { $('replyCount').textContent = String($('replyText').value.length); }
+$('replyText').addEventListener('input', replyCount);
+function pickVoice() {
+  if (!window.speechSynthesis) return null;
+  const voices = speechSynthesis.getVoices().filter(v => /^pt[-_]/i.test(v.lang || ''));
+  if (!voices.length) return null;
+  const preferred = voices.find(v => /francisca|antonio|antônio|luciana|google.*portugu/i.test(v.name));
+  return preferred || voices.find(v => /pt[-_]BR/i.test(v.lang)) || voices[0];
+}
+if (window.speechSynthesis && speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', () => {});
+$('speak').onclick = () => {
+  const text = $('replyText').value.trim();
+  if (!text) { $('ttsStatus').textContent = 'Escreva a resposta antes de falar.'; return; }
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+    $('ttsStatus').textContent = 'Este navegador não oferece voz sintetizada. Mostre o texto na tela.';
+    return;
+  }
+  speechSynthesis.cancel();
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = 'pt-BR';
+  utterance.rate = Number($('replyRate').value) || 1;
+  const voice = pickVoice();
+  if (voice) utterance.voice = voice;
+  utterance.onend = () => { $('ttsStatus').textContent = 'Resposta falada.'; };
+  utterance.onerror = e => { $('ttsStatus').textContent = 'A voz foi interrompida (' + (e.error || 'erro') + ').'; };
+  speechSynthesis.speak(utterance);
+  $('ttsStatus').textContent = 'Falando…' + (voice ? ' Voz: ' + voice.name + '.' : '');
+};
+$('stopSpeak').onclick = () => {
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  $('ttsStatus').textContent = 'Voz parada.';
+};
+
+/* Teste de microfone */
+function testStop() {
+  if (animation) cancelAnimationFrame(animation);
+  animation = 0;
+  if (testStream) { testStream.getTracks().forEach(t => t.stop()); testStream = null; }
+  if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
+  $('meter').style.width = '0%';
+  $('meterText').textContent = 'Medidor do microfone desligado.';
+  $('test').textContent = '🔊 Testar microfone';
+}
+$('test').onclick = async () => {
+  if (testStream) { testStop(); return status('Teste finalizado.'); }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return status('Microfone indisponível neste contexto. Use HTTPS.');
+  if (requested) recStop();
+  try {
+    testStream = await navigator.mediaDevices.getUserMedia({ audio:true });
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.resume) await audioCtx.resume();
+    const analyser = audioCtx.createAnalyser();
+    analyser.fftSize = 1024;
+    audioCtx.createMediaStreamSource(testStream).connect(analyser);
+    const arr = new Uint8Array(analyser.fftSize);
+    const tick = () => {
+      analyser.getByteTimeDomainData(arr);
+      let total = 0;
+      for (const x of arr) total += ((x - 128) / 128) ** 2;
+      const level = Math.min(100, Math.round(Math.sqrt(total / arr.length) * 600));
+      $('meter').style.width = level + '%';
+      $('meterText').textContent = 'Nível do microfone: ' + level + '%.';
+      animation = requestAnimationFrame(tick);
+    };
+    tick();
+    $('test').textContent = '■ Encerrar teste';
+    status('Microfone aberto. Veja a barra de intensidade. Encerre antes de iniciar a escuta.');
+  } catch (e) {
+    testStop();
+    status('Microfone: ' + (e.name || e.message));
+  }
+};
+
+/* Reconhecimento de voz */
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+function buttons() {
+  $('start').disabled = requested;
+  $('stop').disabled = !requested;
+}
+function recStop() {
+  clearTimeout(interimTimer);
+  earlyCounts.clear();
+  requested = false;
+  clearTimeout(backoff);
+  try { if (rec) rec.stop(); } catch (e) {}
+  running = false;
+  buttons();
+}
+$('stop').onclick = () => { recStop(); status('Escuta encerrada.'); };
+function recStart() {
+  if (!requested || !Recognition) return;
+  rec = new Recognition();
+  rec.lang = 'pt-BR';
+  rec.continuous = true;
+  rec.interimResults = true;
+  rec.maxAlternatives = 1;
+  rec.onstart = () => {
+    running = true;
+    restarts = 0;
+    buttons();
+    status('🎙 Escutando em português. Os vídeos aparecerão se existirem na biblioteca.');
+  };
+  rec.onresult = e => {
+    let part = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const phrase = (e.results[i][0] && e.results[i][0].transcript) || '';
+      if (e.results[i].isFinal) {
+        clearTimeout(interimTimer);
+        process(phrase, true, e.results[i][0] && e.results[i][0].confidence);
+      } else part += phrase;
+    }
+    if (part) {
+      $('interim').textContent = 'Ouvindo: ' + part;
+      if ($('early').checked) {
+        clearTimeout(interimTimer);
+        const candidate = part;
+        interimTimer = setTimeout(() => {
+          const { matched } = extract(candidate);
+          const seen = new Map();
+          for (const m of matched) {
+            const k = canonicalKey(m.word);
+            const already = earlyCounts.get(k) || 0;
+            const inCandidate = (seen.get(k) || 0) + 1;
+            seen.set(k, inCandidate);
+            if (inCandidate > already) {
+              earlyCounts.set(k, already + 1);
+              enqueue([m]);
+            }
+          }
+          queueDraw();
+          step();
+        }, 350);
+      }
+    }
+  };
+  rec.onerror = e => {
+    const code = e.error || 'desconhecido';
+    status('Reconhecimento: ' + code + '. Verifique microfone, rede ou permissões.');
+    if (['not-allowed','service-not-allowed','audio-capture','language-not-supported'].includes(code)) requested = false;
+  };
+  rec.onend = () => {
+    running = false;
+    buttons();
+    if (requested) {
+      if (++restarts > 5) {
+        requested = false;
+        buttons();
+        status('Reconhecimento interrompido várias vezes. Reinicie manualmente.');
+        return;
+      }
+      backoff = setTimeout(recStart, Math.min(5000, 500 * restarts));
+    }
+  };
+  try { rec.start(); } catch (e) {
+    requested = false;
+    buttons();
+    status('Não foi possível iniciar: ' + e.message);
+  }
+}
+$('start').onclick = () => {
+  if (!Recognition) return status('Navegador sem API de reconhecimento de fala. Use entrada por texto.');
+  if (!window.isSecureContext) return status('Publique em HTTPS (ou localhost) para usar o microfone.');
+  testStop();
+  requested = true;
+  restarts = 0;
+  buttons();
+  recStart();
+};
+
+async function diagnostics() {
+  let storage = '';
+  try {
+    if (navigator.storage && navigator.storage.estimate) {
+      const est = await navigator.storage.estimate();
+      if (est && est.quota) {
+        storage = ` · Armazenamento usado: ${((est.usage || 0) / 1024 / 1024).toFixed(1)} MB de ~${(est.quota / 1024 / 1024).toFixed(0)} MB`;
+        $('storageInfo').textContent = 'Biblioteca local neste navegador:' + storage.replace(' · Armazenamento usado:', ' ') + '. Exporte backup para não perder os vídeos.';
+      }
+    }
+  } catch (e) {}
+  $('diagnostics').textContent =
+    `HTTPS/contexto seguro: ${window.isSecureContext ? 'sim' : 'não'} · Reconhecimento de voz: ${Recognition ? 'disponível' : 'indisponível'} · Voz para responder: ${window.speechSynthesis ? 'disponível' : 'indisponível'} · Biblioteca local: ${db ? 'aberta' : (window.indexedDB ? 'possível' : 'indisponível')} · Rede: ${navigator.onLine ? 'online' : 'offline'}${storage}`;
+}
+window.addEventListener('online', diagnostics);
+window.addEventListener('offline', diagnostics);
+window.addEventListener('pagehide', () => {
+  testStop();
+  recStop();
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  if (previewURL) URL.revokeObjectURL(previewURL);
+  for (const url of localURLs) URL.revokeObjectURL(url);
+});
+
+catalog();
+queueDraw();
+historyDraw();
+buttons();
+diagnostics();
+loadDB();
+
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+/* Exposto só para testes automatizados locais. */
+window.LibrasAoVivo = { version: VERSION, norm, canonicalKey, extract, plannedCount: planned.length };
+})();
+
+/* Laboratório de avatar: os movimentos NÃO são tradução em Libras. */
+(() => {
+'use strict';
+const E = id => document.getElementById(id);
+const controls = ['ls','rs','le','re','lh','rh'];
+const ranges = { ls:[-110,110], rs:[-110,110], le:[-110,110], re:[-110,110], lh:[-80,80], rh:[-80,80] };
+const pivots = { ls:[91,190,'leftShoulder'], rs:[239,190,'rightShoulder'], le:[68,249,'leftElbow'], re:[264,249,'rightElbow'], lh:[104,297,'leftHand'], rh:[225,297,'rightHand'] };
+const KEY = 'libras-laboratorio-v58'; /* mantido para reaproveitar animações salvas */
+const MAX_POSES = 30;
+let poses = [], playing = false, timer = null, demos = {};
+const clampPose = p => {
+  const out = {};
+  for (const k of controls) {
+    const n = Number(p && p[k]);
+    out[k] = Number.isFinite(n) ? Math.min(ranges[k][1], Math.max(ranges[k][0], n)) : 0;
+  }
+  return out;
+};
+const safeName = name => typeof name === 'string' && name.trim().length > 0 && name.trim().length <= 80 &&
+  !['__proto__','constructor','prototype'].includes(name.trim());
+function sanitizeDemos(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  for (const [name, seq] of Object.entries(raw)) {
+    if (!safeName(name) || !Array.isArray(seq) || !seq.length) continue;
+    out[name] = seq.slice(0, MAX_POSES).map(clampPose);
+  }
+  return out;
+}
+try { demos = sanitizeDemos(JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { demos = {}; }
+const val = () => Object.fromEntries(controls.map(k => [k, Number(E(k).value)]));
+function draw(p) {
+  const pose = clampPose(p);
+  for (const k of controls) {
+    E(k).value = pose[k];
+    const [x, y, id] = pivots[k];
+    E(id).setAttribute('transform', `rotate(${pose[k]} ${x} ${y})`);
+  }
+}
+function msg(s) { E('poseStatus').textContent = s; }
+function countMsg(extra) {
+  msg(`${poses.length} pose(s) na sequência.${extra ? ' ' + extra : ''} Demonstração ilustrativa, não é Libras.`);
+}
+function list() {
+  const sel = E('poseLibrary');
+  sel.replaceChildren();
+  for (const k of Object.keys(demos).sort()) {
+    const o = document.createElement('option');
+    o.value = k;
+    o.textContent = k + ' (DEMONSTRAÇÃO)';
+    sel.append(o);
+  }
+  if (!Object.keys(demos).length) {
+    const o = document.createElement('option');
+    o.value = '';
+    o.textContent = 'Nenhuma animação salva';
+    sel.append(o);
+  }
+}
+function persistDemos() {
+  try { localStorage.setItem(KEY, JSON.stringify(demos)); return true; } catch (e) { return false; }
+}
+controls.forEach(k => E(k).addEventListener('input', () => draw(val())));
+E('poseAdd').onclick = () => {
+  if (poses.length >= MAX_POSES) return msg(`Limite de ${MAX_POSES} poses por sequência.`);
+  poses.push(val());
+  countMsg('Pose adicionada.');
+};
+E('poseUndo').onclick = () => {
+  if (!poses.length) return msg('Nenhuma pose para desfazer.');
+  poses.pop();
+  if (poses.length) draw(poses[poses.length - 1]);
+  countMsg('Última pose removida.');
+};
+E('poseClear').onclick = () => { stop(); poses = []; countMsg('Sequência limpa.'); };
+E('poseReset').onclick = () => { draw({}); msg('Articulações zeradas. A sequência salva não foi alterada.'); };
+function stop() {
+  playing = false;
+  clearTimeout(timer);
+  E('posePlay').textContent = '▶ Reproduzir poses';
+}
+function play(seq) {
+  stop();
+  if (!seq || !seq.length) return msg('Adicione poses primeiro.');
+  playing = true;
+  E('posePlay').textContent = '■ Parar animação';
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const interval = reduced ? 1100 : 750;
+  let i = 0;
+  function stepPose() {
+    if (!playing) return;
+    draw(seq[i]);
+    E('avatarCaption').textContent = `Demonstração ilustrativa • pose ${i + 1}/${seq.length} • NÃO é tradução de Libras`;
+    i++;
+    if (i >= seq.length) {
+      if (E('poseLoop').checked) i = 0;
+      else { stop(); countMsg('Animação concluída.'); return; }
+    }
+    timer = setTimeout(stepPose, interval);
+  }
+  stepPose();
+}
+E('posePlay').onclick = () => playing ? stop() : play(poses);
+E('poseSave').onclick = () => {
+  const name = E('avatarTerm').value.trim();
+  if (!safeName(name) || !poses.length) return msg('Informe um nome válido e adicione poses.');
+  demos[name] = poses.map(p => ({ ...p }));
+  if (persistDemos()) { msg('Animação demonstrativa salva no navegador.'); list(); E('poseLibrary').value = name; }
+  else msg('O navegador não permitiu salvar; exporte o JSON.');
+};
+E('poseLoad').onclick = () => {
+  const name = E('poseLibrary').value;
+  if (!demos[name]) return msg('Nenhuma animação selecionada.');
+  stop();
+  poses = demos[name].map(p => ({ ...p }));
+  E('avatarTerm').value = name;
+  draw(poses[0]);
+  countMsg(`“${name}” carregada. Não representa Libras validada.`);
+};
+E('poseDelete').onclick = () => {
+  const k = E('poseLibrary').value;
+  if (!k || !demos[k]) return msg('Nenhuma animação selecionada para excluir.');
+  if (!window.confirm(`Excluir a animação demonstrativa “${k}”?`)) return msg('Exclusão cancelada.');
+  delete demos[k];
+  persistDemos();
+  list();
+  msg('Animação demonstrativa excluída.');
+};
+function downloadJSON(data, filename) {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+E('poseExport').onclick = () => {
+  if (!poses.length) return msg('Adicione poses antes de exportar.');
+  downloadJSON({
+    tipo:'DEMONSTRACAO_NAO_VALIDADA', versao:'5.9.0',
+    aviso:'Animação ilustrativa. Não é sinal nem tradução de Libras.',
+    nome: E('avatarTerm').value.trim(), poses
+  }, 'avatar-demonstracao.json');
+  msg('JSON demonstrativo exportado.');
+};
+E('poseImportFile').addEventListener('change', async () => {
+  const file = E('poseImportFile').files && E('poseImportFile').files[0];
+  E('poseImportFile').value = '';
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (!data || data.tipo !== 'DEMONSTRACAO_NAO_VALIDADA' || !Array.isArray(data.poses) || !data.poses.length) {
+      throw Error('arquivo não é uma animação demonstrativa exportada daqui');
+    }
+    stop();
+    poses = data.poses.slice(0, MAX_POSES).map(clampPose);
+    if (safeName(data.nome)) E('avatarTerm').value = data.nome.trim();
+    draw(poses[0]);
+    countMsg('Animação importada. Não representa Libras validada.');
+  } catch (e) { msg('Falha ao importar: ' + e.message); }
+});
+const transcript = E('transcript');
+new MutationObserver(() => {
+  const t = transcript.textContent.trim();
+  if (t && t !== 'Aguardando fala…') {
+    E('avatarCaption').textContent = 'Fala reconhecida: ' + t.slice(0, 90) + ' • consulte vídeo autêntico acima';
+  }
+}).observe(transcript, { childList:true, characterData:true, subtree:true });
+list();
+draw(val());
+countMsg();
+})();
+</script>
+</body>
+</html>
