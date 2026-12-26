@@ -1,5 +1,10 @@
 # Changelog — Libras Ao Vivo
 
+## 5.13.2 — 26/12/2026
+
+- Texto de status inicial sem linguagem de desenvolvedor, a pedido do autor com foto da tela: sai “publique em HTTPS”, entra “Pronto para escutar. Toque em Iniciar escuta e autorize o microfone.” O aviso de contexto inseguro também virou orientação ao usuário.
+- Testes ampliados para 71 verificações.
+
 ## 5.13.1 — 26/12/2026
 
 - O laboratório do avatar também sai da tela no modo simples (na conferência da V5.13.0 o título recolhido dele ainda aparecia).
