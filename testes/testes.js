@@ -1,5 +1,5 @@
 'use strict';
-/* Testes do Libras Ao Vivo 5.11.0 — sem dependências. Rode: node testes/testes.js */
+/* Testes do Libras Ao Vivo 5.11.1 — sem dependências. Rode: node testes/testes.js */
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -13,7 +13,7 @@ function check(name, condition) {
 }
 
 /* ---------- Verificações estáticas ---------- */
-check('versão 5.11.0 no título e rodapé', html.includes('Libras Ao Vivo 5.11.0') && html.includes('Versão 5.11.0'));
+check('versão 5.11.1 no título e rodapé', html.includes('Libras Ao Vivo 5.11.1') && html.includes('Versão 5.11.1'));
 check('sem innerHTML/eval', !html.includes('innerHTML') && !/\beval\s*\(/.test(html));
 check('CSP presente', html.includes('Content-Security-Policy'));
 check('aviso de que não substitui intérprete', html.includes('não substitui intérprete'));
@@ -24,6 +24,7 @@ check('soletrar presente', html.includes('id="spellPlay"') && html.includes('nã
 check('frases por categoria presentes', html.includes('id="phraseCategory"') && html.includes('emergencia'));
 check('favoritos e recentes presentes', html.includes('data-filter="fav"') && html.includes('id="recentList"'));
 check('como usar e atalhos presentes', html.includes('Como usar em 30 segundos') && html.includes('Alt+M'));
+check('sinalizante no balcão presente', html.includes('id="counterVideo"') && html.includes('id="counterPlaceholder"'));
 check('modo balcão presente', html.includes('id="counterOverlay"') && html.includes('id="counterGrid"'));
 check('chamar intérprete presente', html.includes('id="counterInterpreter"') && html.includes('libras-interprete-link'));
 check('termos faltantes presentes', html.includes('id="missingList"') && html.includes('libras-faltantes'));
@@ -38,7 +39,7 @@ check('113 termos planejados', planned.length === 113);
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
 check('manifest válido com ícones', manifest.name === 'Libras Ao Vivo' && manifest.icons.length === 2);
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-check('service worker na mesma versão', sw.includes("libras-ao-vivo-v5.11.0"));
+check('service worker na mesma versão', sw.includes("libras-ao-vivo-v5.11.1"));
 for (const f of ['icon-192.png', 'icon-512.png', 'README.md', 'CHANGELOG.md']) {
   check('arquivo presente: ' + f, fs.existsSync(path.join(root, f)));
 }
@@ -142,7 +143,7 @@ for (const code of scripts) vm.runInContext(code, sandbox);
 (async () => {
   await new Promise(r => setTimeout(r, 30));
   const api = sandbox.LibrasAoVivo;
-  check('API de teste expõe versão e planejados', api && api.version === '5.11.0' && api.plannedCount === 113);
+  check('API de teste expõe versão e planejados', api && api.version === '5.11.1' && api.plannedCount === 113);
   const found = api.extract('Os cachorros e a casa');
   check('plural encontra o sinal cadastrado', found.matched.length === 1 && found.matched[0].word === 'cachorro');
   check('palavras de ligação fora dos sem-vídeo', found.missing.includes('casa') && !found.missing.includes('os') && !found.missing.includes('e'));
@@ -203,6 +204,8 @@ for (const code of scripts) vm.runInContext(code, sandbox);
   check('soletrar mostra a primeira letra', byId('spellLetter').textContent === 'A');
   byId('spellStop').click();
 
+  check('sinalizante espelhado no balcão', String(byId('counterVideo').src || '').length > 0 &&
+    !byId('counterVideo').classList.contains('hidden'));
   byId('counterOpen').click();
   check('modo balcão abre', !byId('counterOverlay').classList.contains('hidden'));
   check('respostas visuais criadas', byId('counterGrid').children.length === 13);
