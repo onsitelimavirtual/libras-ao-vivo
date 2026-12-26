@@ -1,5 +1,5 @@
 'use strict';
-/* Testes do Libras Ao Vivo 5.9.0 — sem dependências. Rode: node testes/testes.js */
+/* Testes do Libras Ao Vivo 5.10.0 — sem dependências. Rode: node testes/testes.js */
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -13,12 +13,17 @@ function check(name, condition) {
 }
 
 /* ---------- Verificações estáticas ---------- */
-check('versão 5.9.0 no título e rodapé', html.includes('Libras Ao Vivo 5.9.0') && html.includes('Versão 5.9.0'));
+check('versão 5.10.0 no título e rodapé', html.includes('Libras Ao Vivo 5.10.0') && html.includes('Versão 5.10.0'));
 check('sem innerHTML/eval', !html.includes('innerHTML') && !/\beval\s*\(/.test(html));
 check('CSP presente', html.includes('Content-Security-Policy'));
 check('aviso de que não substitui intérprete', html.includes('não substitui intérprete'));
 check('sinal real antes do laboratório de avatar', html.indexOf('id="h-sinal"') < html.indexOf('Avatar articulado — laboratório'));
 check('seção responder por voz presente', html.includes('id="h-responder"'));
+check('legenda grande presente', html.includes('id="captionOverlay"') && html.includes('id="captionBig"'));
+check('soletrar presente', html.includes('id="spellPlay"') && html.includes('não é datilologia'));
+check('frases por categoria presentes', html.includes('id="phraseCategory"') && html.includes('emergencia'));
+check('favoritos e recentes presentes', html.includes('data-filter="fav"') && html.includes('id="recentList"'));
+check('como usar e atalhos presentes', html.includes('Como usar em 30 segundos') && html.includes('Alt+M'));
 check('backup da biblioteca presente', html.includes('backupExport') && html.includes('backupImport'));
 check('metadados de revisão presentes', html.includes('id="review"') && html.includes('id="variant"') && html.includes('id="validator"'));
 const ids = [...html.matchAll(/ id="([^"]+)"/g)].map(m => m[1]);
@@ -30,7 +35,7 @@ check('113 termos planejados', planned.length === 113);
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
 check('manifest válido com ícones', manifest.name === 'Libras Ao Vivo' && manifest.icons.length === 2);
 const sw = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
-check('service worker na mesma versão', sw.includes("libras-ao-vivo-v5.9.0"));
+check('service worker na mesma versão', sw.includes("libras-ao-vivo-v5.10.0"));
 for (const f of ['icon-192.png', 'icon-512.png', 'README.md', 'CHANGELOG.md']) {
   check('arquivo presente: ' + f, fs.existsSync(path.join(root, f)));
 }
@@ -81,7 +86,7 @@ class El {
   removeAttribute() {}
 }
 const elements = new Map();
-const defaults = { speed: '1', replyRate: '1', review: 'não revisado', ls: '0', rs: '0', le: '0', re: '0', lh: '0', rh: '0' };
+const defaults = { speed: '1', replyRate: '1', review: 'não revisado', phraseCategory: 'atendimento', ls: '0', rs: '0', le: '0', re: '0', lh: '0', rh: '0' };
 function byId(id) {
   if (!elements.has(id)) {
     const el = new El('div');
@@ -89,6 +94,7 @@ function byId(id) {
     if (defaults[id] !== undefined) el.value = defaults[id];
     if (id === 'early') el.checked = true;
     if (id === 'transcript') el.textContent = 'Aguardando fala…';
+    if (['captionOverlay', 'suggestion', 'previewWrap'].includes(id)) el._classes.add('hidden');
     elements.set(id, el);
   }
   return elements.get(id);
@@ -97,7 +103,7 @@ const filterBtns = ['all', 'real', 'planned'].map(f => { const b = new El('butto
 const spoken = [];
 const store = new Map();
 const sandbox = {
-  console, setTimeout, clearTimeout, Blob, URL, atob, btoa,
+  console, setTimeout, clearTimeout, setInterval, clearInterval, Blob, URL, atob, btoa,
   requestAnimationFrame: () => 1, cancelAnimationFrame: () => {},
   document: {
     getElementById: byId,
@@ -132,7 +138,7 @@ for (const code of scripts) vm.runInContext(code, sandbox);
 (async () => {
   await new Promise(r => setTimeout(r, 30));
   const api = sandbox.LibrasAoVivo;
-  check('API de teste expõe versão e planejados', api && api.version === '5.9.0' && api.plannedCount === 113);
+  check('API de teste expõe versão e planejados', api && api.version === '5.10.0' && api.plannedCount === 113);
   const found = api.extract('Os cachorros e a casa');
   check('plural encontra o sinal cadastrado', found.matched.length === 1 && found.matched[0].word === 'cachorro');
   check('palavras de ligação fora dos sem-vídeo', found.missing.includes('casa') && !found.missing.includes('os') && !found.missing.includes('e'));
@@ -178,6 +184,20 @@ for (const code of scripts) vm.runInContext(code, sandbox);
   check('nome perigoso de animação é recusado', byId('poseStatus').textContent.includes('nome válido'));
   byId('poseClear').click();
   check('limpar poses funciona', byId('poseStatus').textContent.includes('0 pose(s)'));
+
+  check('recentes registram o sinal reproduzido', byId('recentList').children.length >= 1);
+  byId('captionBig').click();
+  check('legenda grande abre com a fala', !byId('captionOverlay').classList.contains('hidden'));
+  byId('captionOverlayClose').click();
+  check('legenda grande fecha', byId('captionOverlay').classList.contains('hidden'));
+  byId('phraseCategory').value = 'emergencia';
+  byId('phraseCategory').onchange();
+  check('frases de emergência carregam', byId('quickPhrases').children.length === 5 &&
+    byId('quickPhrases').children[0].textContent.includes('ajuda agora'));
+  byId('spellText').value = 'Ana';
+  byId('spellPlay').click();
+  check('soletrar mostra a primeira letra', byId('spellLetter').textContent === 'A');
+  byId('spellStop').click();
 
   byId('clear').click();
   check('limpar conversa restaura a legenda', byId('transcript').textContent === 'Aguardando fala…');
