@@ -1,5 +1,9 @@
 # Changelog — Libras Ao Vivo
 
+## 5.13.1 — 26/12/2026
+
+- O laboratório do avatar também sai da tela no modo simples (na conferência da V5.13.0 o título recolhido dele ainda aparecia).
+
 ## 5.13.0 — 26/12/2026
 
 - **Modo simples por padrão**, a pedido do autor: a tela abre só com o essencial — escuta, legenda, sinalizante, responder por voz e modo balcão. Biblioteca, cadastro de vídeos, avatar, fontes, soletrar, histórico, diagnósticos e ajustes finos ficam atrás do botão **“☰ Mostrar tudo”** no topo, que alterna para “✦ Modo simples”. A escolha fica salva no aparelho e nenhuma função foi removida.

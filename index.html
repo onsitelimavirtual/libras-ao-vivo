@@ -7,10 +7,10 @@
 <meta name="description" content="Libras Ao Vivo: legenda ao vivo, vídeos reais de sinais cadastrados e resposta por voz. Protótipo de apoio à acessibilidade; não substitui intérprete de Libras.">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self' blob: https://upload.wikimedia.org; img-src 'self' data: blob:; connect-src 'self' https://piagfpnjiwpngbikkkfp.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Libras Ao Vivo 5.13.0 • Legenda, vídeos reais e resposta por voz</title>
+<title>Libras Ao Vivo 5.13.1 • Legenda, vídeos reais e resposta por voz</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="canonical" href="https://libras-ao-vivo.limavirtual.com.br/">
-<meta property="og:title" content="Libras Ao Vivo 5.13.0">
+<meta property="og:title" content="Libras Ao Vivo 5.13.1">
 <meta property="og:description" content="Legenda ao vivo, vídeos reais de sinais cadastrados e resposta por voz. Protótipo de apoio à acessibilidade; não substitui intérprete de Libras.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://libras-ao-vivo.limavirtual.com.br/">
@@ -110,7 +110,7 @@ body.simple .adv{display:none!important}
 </head>
 <body>
 <header>
-  <h1>🤟 Libras Ao Vivo <span style="color:#90c5ff">5.13.0</span></h1>
+  <h1>🤟 Libras Ao Vivo <span style="color:#90c5ff">5.13.1</span></h1>
   <p>Legenda ao vivo → vídeo real do sinal, quando existir → resposta por voz</p>
   <span class="badge">Protótipo de apoio · não substitui intérprete de Libras</span><br>
   <button type="button" id="simpleToggle" class="alt" aria-pressed="true">☰ Mostrar tudo</button>
@@ -309,7 +309,7 @@ body.simple .adv{display:none!important}
     <p class="subtle">Não há upload para servidor próprio. Solicite autorização dos participantes e valide os sinais com usuários surdos e especialistas. Sinal pode variar por região e contexto.</p>
   </section>
 
-  <details class="panel wide">
+  <details class="panel wide adv">
     <summary>6 · Avatar articulado — laboratório (não é Libras)</summary>
     <div class="avatar-note" style="margin-top:12px"><b>Atenção:</b> este avatar usa movimentos didáticos <b>não validados como sinais de Libras</b>. A sinalização autêntica segue nos vídeos acima. Não use animações genéricas como interpretação.</div>
     <div class="avatar-stage" id="avatarStage" style="margin-top:12px">
@@ -355,7 +355,7 @@ body.simple .adv{display:none!important}
     <p class="subtle">Termos planejados são uma lista de trabalho, não uma promessa de cobertura. Antes de uso público ou comercial, valide cada sinal, a licença de cada vídeo e o contexto de uso com pessoas surdas fluentes e intérpretes.</p>
   </section>
 </main>
-<footer>© 2026 Nailson Rodrigues de Lima · Versão 5.13.0 · Protótipo de apoio à acessibilidade · Não substitui intérprete profissional<span id="accessCounter" hidden></span></footer>
+<footer>© 2026 Nailson Rodrigues de Lima · Versão 5.13.1 · Protótipo de apoio à acessibilidade · Não substitui intérprete profissional<span id="accessCounter" hidden></span></footer>
 
 <div id="counterOverlay" class="hidden" role="dialog" aria-modal="true" aria-label="Modo balcão">
   <div class="counter-head">
@@ -399,7 +399,7 @@ body.simple .adv{display:none!important}
 <script>
 (() => {
 'use strict';
-const VERSION = '5.13.0';
+const VERSION = '5.13.1';
 const $ = id => document.getElementById(id);
 /* Modo simples (padrão): só escuta, legenda, sinalizante, responder e balcão.
    "Mostrar tudo" revela biblioteca, cadastro, avatar, fontes e ajustes.
@@ -1528,7 +1528,7 @@ function downloadJSON(data, filename) {
 E('poseExport').onclick = () => {
   if (!poses.length) return msg('Adicione poses antes de exportar.');
   downloadJSON({
-    tipo:'DEMONSTRACAO_NAO_VALIDADA', versao:'5.13.0',
+    tipo:'DEMONSTRACAO_NAO_VALIDADA', versao:'5.13.1',
     aviso:'Animação ilustrativa. Não é sinal nem tradução de Libras.',
     nome: E('avatarTerm').value.trim(), poses
   }, 'avatar-demonstracao.json');
