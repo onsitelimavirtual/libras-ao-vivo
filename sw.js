@@ -1,7 +1,7 @@
 'use strict';
-/* Libras Ao Vivo 5.12.3 — offline apenas para a casca do app.
+/* Libras Ao Vivo 5.12.4 — offline apenas para a casca do app.
    Vídeos externos, reconhecimento de voz e voz sintetizada podem exigir rede. */
-const CACHE = 'libras-ao-vivo-v5.12.3';
+const CACHE = 'libras-ao-vivo-v5.12.4';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', event => {

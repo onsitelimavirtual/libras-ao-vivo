@@ -1,5 +1,10 @@
 # Changelog — Libras Ao Vivo
 
+## 5.12.4 — 25/12/2026
+
+- Correção da causa real do contador invisível, provada por foto do autor no rodapé da V5.12.3: o bloco do contador usava o atalho `$`, que só existe dentro do bloco principal do script; fora dele, o erro era engolido em silêncio e nem o aviso “contando acessos…” aparecia. Agora usa `document.getElementById` direto.
+- Testes ampliados para 68 verificações, incluindo a proibição desse atalho fora de escopo.
+
 ## 5.12.3 — 25/12/2026
 
 - Se o Supabase não responder mesmo após a nova tentativa, o rodapé mostra “contador indisponível agora” em vez de sumir sem explicação. Na conferência da V5.12.2 o total não apareceu e a leitura da função estourou 20s: lentidão do banco, não da página.
