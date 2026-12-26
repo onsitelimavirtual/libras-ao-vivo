@@ -7,10 +7,10 @@
 <meta name="description" content="Libras Ao Vivo: legenda ao vivo, vídeos reais de sinais cadastrados e resposta por voz. Protótipo de apoio à acessibilidade; não substitui intérprete de Libras.">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self' blob: https://upload.wikimedia.org; img-src 'self' data: blob:; connect-src 'self' https://piagfpnjiwpngbikkkfp.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Libras Ao Vivo 5.12.4 • Legenda, vídeos reais e resposta por voz</title>
+<title>Libras Ao Vivo 5.13.0 • Legenda, vídeos reais e resposta por voz</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="canonical" href="https://libras-ao-vivo.limavirtual.com.br/">
-<meta property="og:title" content="Libras Ao Vivo 5.12.4">
+<meta property="og:title" content="Libras Ao Vivo 5.13.0">
 <meta property="og:description" content="Legenda ao vivo, vídeos reais de sinais cadastrados e resposta por voz. Protótipo de apoio à acessibilidade; não substitui intérprete de Libras.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://libras-ao-vivo.limavirtual.com.br/">
@@ -103,14 +103,17 @@ details.panel summary{cursor:pointer;font-size:18px;font-weight:800;min-height:4
 .counter-viewer{background:#000;border:2px solid #2b5a73;border-radius:14px;padding:10px;margin:12px 0;text-align:center}
 #counterVideo{width:100%;max-height:40vh;border-radius:10px;background:#000}
 #counterChosen{font-size:26px;font-weight:800;text-align:center;min-height:36px;color:#fac167}
+body.simple .adv{display:none!important}
+#simpleToggle{margin-top:10px}
 @media print{button,details.panel{display:none!important}body{background:#fff;color:#000}.panel{border-color:#999;background:#fff}}
 </style>
 </head>
 <body>
 <header>
-  <h1>🤟 Libras Ao Vivo <span style="color:#90c5ff">5.12.4</span></h1>
+  <h1>🤟 Libras Ao Vivo <span style="color:#90c5ff">5.13.0</span></h1>
   <p>Legenda ao vivo → vídeo real do sinal, quando existir → resposta por voz</p>
-  <span class="badge">Protótipo de apoio · não substitui intérprete de Libras</span>
+  <span class="badge">Protótipo de apoio · não substitui intérprete de Libras</span><br>
+  <button type="button" id="simpleToggle" class="alt" aria-pressed="true">☰ Mostrar tudo</button>
 </header>
 <main>
   <section class="panel" aria-labelledby="h-escuta">
@@ -126,12 +129,12 @@ details.panel summary{cursor:pointer;font-size:18px;font-weight:800;min-height:4
       <p class="metric">Atalhos: Alt+M escuta · Alt+R repetir sinal · Alt+N próximo · Alt+L legenda grande · Alt+B modo balcão.</p>
     </details>
     <div class="warning"><b>Importante:</b> o sistema não fabrica gestos. Um sinal aparece apenas quando há um vídeo registrado. Vídeo isolado de palavra não constitui tradução contextual de Libras.</div>
-    <div class="note"><b>Privacidade:</b> o reconhecimento de voz é do navegador e pode enviar o áudio ao provedor dele. O histórico fica só nesta sessão, até você exportar ou limpar. Peça autorização de quem for gravado/transcrito. O contador de acessos do rodapé guarda só o total agregado, sem IP nem cookie, no máximo uma vez por sessão.</div>
-    <label class="switch"><input type="checkbox" id="early" checked> Antecipar sinal quando a palavra for reconhecida (resultado provisório)</label>
+    <div class="note adv"><b>Privacidade:</b> o reconhecimento de voz é do navegador e pode enviar o áudio ao provedor dele. O histórico fica só nesta sessão, até você exportar ou limpar. Peça autorização de quem for gravado/transcrito. O contador de acessos do rodapé guarda só o total agregado, sem IP nem cookie, no máximo uma vez por sessão.</div>
+    <label class="switch adv"><input type="checkbox" id="early" checked> Antecipar sinal quando a palavra for reconhecida (resultado provisório)</label>
     <div class="actions">
       <button type="button" id="start">🎙 Iniciar escuta</button>
       <button type="button" id="stop" class="alt" disabled>■ Parar</button>
-      <button type="button" id="test" class="alt">🔊 Testar microfone</button>
+      <button type="button" id="test" class="alt adv">🔊 Testar microfone</button>
     </div>
     <div class="status" id="status" role="status" aria-live="polite">Pronto. Em celulares, publique em HTTPS e autorize o microfone.</div>
     <div class="meter-wrap" aria-hidden="true"><div id="meter"></div></div>
@@ -141,8 +144,8 @@ details.panel summary{cursor:pointer;font-size:18px;font-weight:800;min-height:4
     <p id="interim" class="subtle"></p>
     <p id="recogInfo" class="metric"></p>
     <div class="actions" aria-label="Tamanho da legenda">
-      <button type="button" id="captionMinus" class="alt" aria-label="Diminuir tamanho da legenda">A−</button>
-      <button type="button" id="captionPlus" class="alt" aria-label="Aumentar tamanho da legenda">A+</button>
+      <button type="button" id="captionMinus" class="alt adv" aria-label="Diminuir tamanho da legenda">A−</button>
+      <button type="button" id="captionPlus" class="alt adv" aria-label="Aumentar tamanho da legenda">A+</button>
       <button type="button" id="captionBig" class="alt">⛶ Legenda grande</button>
       <button type="button" id="counterOpen">🧑‍🤝‍🧑 Modo balcão</button>
     </div>
@@ -155,12 +158,12 @@ details.panel summary{cursor:pointer;font-size:18px;font-weight:800;min-height:4
     <div class="actions">
       <button type="button" id="send">▶ Procurar e reproduzir</button>
       <button type="button" id="clear" class="alt">Limpar conversa e fila</button>
-      <button type="button" id="export" class="alt">Exportar transcrição</button>
+      <button type="button" id="export" class="alt adv">Exportar transcrição</button>
     </div>
-    <h3>Histórico desta sessão</h3>
-    <div id="history" class="scroll subtle">Nenhum registro.</div>
-    <h3>Estado do aparelho</h3>
-    <p id="diagnostics" class="metric">Verificando…</p>
+    <h3 class="adv">Histórico desta sessão</h3>
+    <div id="history" class="scroll subtle adv">Nenhum registro.</div>
+    <h3 class="adv">Estado do aparelho</h3>
+    <p id="diagnostics" class="metric adv">Verificando…</p>
   </section>
 
   <section class="panel sticky" aria-labelledby="h-sinal">
@@ -179,12 +182,12 @@ details.panel summary{cursor:pointer;font-size:18px;font-weight:800;min-height:4
       <button type="button" id="focus" class="alt" aria-pressed="false">⛶ Ampliar sinalizante</button>
       <button type="button" id="fullscreen" class="alt">Tela cheia</button>
       <button type="button" id="replay" class="alt">↺ Repetir sinal</button>
-      <button type="button" id="next" class="alt">⏭ Próximo</button>
-      <button type="button" id="pause" class="alt" aria-pressed="false">⏸ Pausar fila</button>
-      <button type="button" id="clearQueue" class="alt">Limpar fila</button>
+      <button type="button" id="next" class="alt adv">⏭ Próximo</button>
+      <button type="button" id="pause" class="alt adv" aria-pressed="false">⏸ Pausar fila</button>
+      <button type="button" id="clearQueue" class="alt adv">Limpar fila</button>
     </div>
-    <label for="speed">Velocidade do vídeo</label>
-    <select id="speed" class="field">
+    <label for="speed" class="adv">Velocidade do vídeo</label>
+    <select id="speed" class="field adv">
       <option value="0.75">0,75× — mais devagar</option>
       <option value="1" selected>1× — normal</option>
       <option value="1.25">1,25× — mais rápido</option>
@@ -194,7 +197,7 @@ details.panel summary{cursor:pointer;font-size:18px;font-weight:800;min-height:4
     <video id="preloadVideo" preload="auto" muted playsinline aria-hidden="true" tabindex="-1"></video>
   </section>
 
-  <section class="panel wide" aria-labelledby="h-biblioteca">
+  <section class="panel wide adv" aria-labelledby="h-biblioteca">
     <h2 id="h-biblioteca">3 · Biblioteca de sinais</h2>
     <label for="search">Pesquisar termos cadastrados e planejados</label>
     <input id="search" class="field" type="search" placeholder="Ex.: carro, água, cachorro" autocomplete="off">
@@ -234,8 +237,8 @@ details.panel summary{cursor:pointer;font-size:18px;font-weight:800;min-height:4
     <label for="replyText">Sua resposta</label>
     <textarea id="replyText" class="field" rows="3" maxlength="500" placeholder="Ex.: Pode repetir mais devagar, por favor?"></textarea>
     <p class="metric"><span id="replyCount">0</span>/500 caracteres</p>
-    <label for="replyRate">Velocidade da voz</label>
-    <select id="replyRate" class="field">
+    <label for="replyRate" class="adv">Velocidade da voz</label>
+    <select id="replyRate" class="field adv">
       <option value="0.85">Devagar</option>
       <option value="1" selected>Normal</option>
       <option value="1.15">Rápida</option>
@@ -245,6 +248,7 @@ details.panel summary{cursor:pointer;font-size:18px;font-weight:800;min-height:4
       <button type="button" id="stopSpeak" class="alt">■ Parar voz</button>
     </div>
     <p class="metric" id="ttsStatus" role="status" aria-live="polite"></p>
+    <div class="adv">
     <h3>Soletrar nome ou palavra</h3>
     <p class="subtle">Mostra letra por letra em tamanho grande, para nomes e palavras sem sinal cadastrado. Não é datilologia em Libras; é apoio visual de leitura.</p>
     <label for="spellText">Nome ou palavra</label>
@@ -258,9 +262,10 @@ details.panel summary{cursor:pointer;font-size:18px;font-weight:800;min-height:4
       <button type="button" id="spellStop" class="alt">■ Parar</button>
     </div>
     <small class="subtle">A voz é a do aparelho/navegador e pode usar serviço online, conforme a voz escolhida pelo sistema.</small>
+    </div>
   </section>
 
-  <section class="panel" aria-labelledby="h-ampliar">
+  <section class="panel adv" aria-labelledby="h-ampliar">
     <h2 id="h-ampliar">5 · Ampliar biblioteca com vídeos reais</h2>
     <label for="word">Palavra ou expressão</label>
     <input class="field" id="word" maxlength="80" placeholder="Ex.: carro">
@@ -344,13 +349,13 @@ details.panel summary{cursor:pointer;font-size:18px;font-weight:800;min-height:4
     <p class="subtle">O editor é um instrumento para construir a estrutura de animação. Para Libras real, grave ou importe movimentos autênticos, com revisão de intérprete e pessoas surdas fluentes. A reprodução de vídeo licenciado continua sendo a alternativa linguística mais confiável nesta versão.</p>
   </details>
 
-  <section class="panel wide" aria-labelledby="h-fontes">
+  <section class="panel wide adv" aria-labelledby="h-fontes">
     <h2 id="h-fontes">7 · Fontes e créditos</h2>
     <p>Exemplo de referência “cachorro”: Fred Maranhão (2007), Wikimedia Commons, CC BY-SA 3.0; <a href="https://commons.wikimedia.org/wiki/File:Libras-cachorro.ogv" target="_blank" rel="noopener noreferrer">ver arquivo e licença</a>. O exemplo usa a versão transcodificada em WebM da própria Wikimedia (o arquivo original é OGV, que alguns celulares exibem em tela preta) e exige conexão, salvo se for integrado em instalação com mídia licenciada. O conteúdo da mídia não foi alterado.</p>
     <p class="subtle">Termos planejados são uma lista de trabalho, não uma promessa de cobertura. Antes de uso público ou comercial, valide cada sinal, a licença de cada vídeo e o contexto de uso com pessoas surdas fluentes e intérpretes.</p>
   </section>
 </main>
-<footer>© 2026 Nailson Rodrigues de Lima · Versão 5.12.4 · Protótipo de apoio à acessibilidade · Não substitui intérprete profissional<span id="accessCounter" hidden></span></footer>
+<footer>© 2026 Nailson Rodrigues de Lima · Versão 5.13.0 · Protótipo de apoio à acessibilidade · Não substitui intérprete profissional<span id="accessCounter" hidden></span></footer>
 
 <div id="counterOverlay" class="hidden" role="dialog" aria-modal="true" aria-label="Modo balcão">
   <div class="counter-head">
@@ -394,8 +399,27 @@ details.panel summary{cursor:pointer;font-size:18px;font-weight:800;min-height:4
 <script>
 (() => {
 'use strict';
-const VERSION = '5.12.4';
+const VERSION = '5.13.0';
 const $ = id => document.getElementById(id);
+/* Modo simples (padrão): só escuta, legenda, sinalizante, responder e balcão.
+   "Mostrar tudo" revela biblioteca, cadastro, avatar, fontes e ajustes.
+   A escolha fica salva no aparelho; nenhuma função é removida. */
+(() => {
+  let simple = true;
+  try { simple = localStorage.getItem('libras_simple') !== '0'; } catch (e) {}
+  const apply = () => {
+    document.body.classList.toggle('simple', simple);
+    const b = $('simpleToggle');
+    b.textContent = simple ? '☰ Mostrar tudo' : '✦ Modo simples';
+    b.setAttribute('aria-pressed', String(simple));
+  };
+  $('simpleToggle').onclick = () => {
+    simple = !simple;
+    try { localStorage.setItem('libras_simple', simple ? '1' : '0'); } catch (e) {}
+    apply();
+  };
+  apply();
+})();
 const norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 
 /* Lista de trabalho: termos planejados NÃO têm vídeo até serem cadastrados e validados. */
@@ -1504,7 +1528,7 @@ function downloadJSON(data, filename) {
 E('poseExport').onclick = () => {
   if (!poses.length) return msg('Adicione poses antes de exportar.');
   downloadJSON({
-    tipo:'DEMONSTRACAO_NAO_VALIDADA', versao:'5.12.4',
+    tipo:'DEMONSTRACAO_NAO_VALIDADA', versao:'5.13.0',
     aviso:'Animação ilustrativa. Não é sinal nem tradução de Libras.',
     nome: E('avatarTerm').value.trim(), poses
   }, 'avatar-demonstracao.json');

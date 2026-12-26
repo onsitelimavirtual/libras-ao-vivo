@@ -1,5 +1,10 @@
 # Changelog — Libras Ao Vivo
 
+## 5.13.0 — 26/12/2026
+
+- **Modo simples por padrão**, a pedido do autor: a tela abre só com o essencial — escuta, legenda, sinalizante, responder por voz e modo balcão. Biblioteca, cadastro de vídeos, avatar, fontes, soletrar, histórico, diagnósticos e ajustes finos ficam atrás do botão **“☰ Mostrar tudo”** no topo, que alterna para “✦ Modo simples”. A escolha fica salva no aparelho e nenhuma função foi removida.
+- Testes ampliados para 70 verificações.
+
 ## 5.12.4 — 25/12/2026
 
 - Correção da causa real do contador invisível, provada por foto do autor no rodapé da V5.12.3: o bloco do contador usava o atalho `$`, que só existe dentro do bloco principal do script; fora dele, o erro era engolido em silêncio e nem o aviso “contando acessos…” aparecia. Agora usa `document.getElementById` direto.
