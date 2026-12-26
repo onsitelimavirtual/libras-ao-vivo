@@ -7,10 +7,10 @@
 <meta name="description" content="Libras Ao Vivo: legenda ao vivo, vídeos reais de sinais cadastrados e resposta por voz. Protótipo de apoio à acessibilidade; não substitui intérprete de Libras.">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self' blob: https://upload.wikimedia.org; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Libras Ao Vivo 5.9.0 • Legenda, vídeos reais e resposta por voz</title>
+<title>Libras Ao Vivo 5.10.0 • Legenda, vídeos reais e resposta por voz</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="canonical" href="https://libras-ao-vivo.limavirtual.com.br/">
-<meta property="og:title" content="Libras Ao Vivo 5.9.0">
+<meta property="og:title" content="Libras Ao Vivo 5.10.0">
 <meta property="og:description" content="Legenda ao vivo, vídeos reais de sinais cadastrados e resposta por voz. Protótipo de apoio à acessibilidade; não substitui intérprete de Libras.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://libras-ao-vivo.limavirtual.com.br/">
@@ -83,18 +83,37 @@ details.panel summary{cursor:pointer;font-size:18px;font-weight:800;min-height:4
 @keyframes blink{0%,93%,97%,100%{transform:scaleY(1)}95%{transform:scaleY(.15)}}
 @media(max-width:820px){main{grid-template-columns:1fr}.panel{padding:14px}.viewer{min-height:240px}.split{grid-template-columns:1fr}.sticky{position:static}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}.avatar-stage .blink{animation:none}}
+.howto{background:#0b2a3a;border:1px solid #2b5a73;border-radius:10px;padding:10px 12px;margin:12px 0}
+.howto summary{cursor:pointer;font-weight:800;min-height:36px;display:flex;align-items:center}
+.termWrap{display:inline-flex;gap:4px;align-items:center}
+.favBtn{min-height:38px;padding:7px 9px;border-radius:30px;background:#24334c;border:1px solid #52729c}
+.favBtn[aria-pressed="true"]{background:#6b5510;border-color:#fac167;outline:none}
+.spell-display{background:#07172d;border-radius:12px;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin:10px 0}
+.spell-letter{font-size:84px;font-weight:900;line-height:1}
+#captionOverlay{position:fixed;inset:0;background:#000;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:24px;text-align:center}
+#captionOverlayText{font-size:clamp(40px,9vw,84px);font-weight:800;line-height:1.2;margin:0;max-width:1100px;word-break:break-word}
 @media print{button,details.panel{display:none!important}body{background:#fff;color:#000}.panel{border-color:#999;background:#fff}}
 </style>
 </head>
 <body>
 <header>
-  <h1>🤟 Libras Ao Vivo <span style="color:#90c5ff">5.9.0</span></h1>
+  <h1>🤟 Libras Ao Vivo <span style="color:#90c5ff">5.10.0</span></h1>
   <p>Legenda ao vivo → vídeo real do sinal, quando existir → resposta por voz</p>
   <span class="badge">Protótipo de apoio · não substitui intérprete de Libras</span>
 </header>
 <main>
   <section class="panel" aria-labelledby="h-escuta">
     <h2 id="h-escuta">1 · Escuta e legendas</h2>
+    <details class="howto">
+      <summary>Como usar em 30 segundos</summary>
+      <ol>
+        <li>Toque em <b>Iniciar escuta</b> e fale perto do aparelho, em ambiente silencioso.</li>
+        <li>Confira a <b>legenda</b>; se houver vídeo do termo, o sinal aparece ao lado.</li>
+        <li>Para responder, use <b>Responder por voz</b> ou uma frase rápida.</li>
+        <li>Sem sinal cadastrado, o sistema avisa — ele não inventa gestos.</li>
+      </ol>
+      <p class="metric">Atalhos: Alt+M escuta · Alt+R repetir sinal · Alt+N próximo · Alt+L legenda grande.</p>
+    </details>
     <div class="warning"><b>Importante:</b> o sistema não fabrica gestos. Um sinal aparece apenas quando há um vídeo registrado. Vídeo isolado de palavra não constitui tradução contextual de Libras.</div>
     <div class="note"><b>Privacidade:</b> o reconhecimento de voz é do navegador e pode enviar o áudio ao provedor dele. O histórico fica só nesta sessão, até você exportar ou limpar. Peça autorização de quem for gravado/transcrito.</div>
     <label class="switch"><input type="checkbox" id="early" checked> Antecipar sinal quando a palavra for reconhecida (resultado provisório)</label>
@@ -113,6 +132,11 @@ details.panel summary{cursor:pointer;font-size:18px;font-weight:800;min-height:4
     <div class="actions" aria-label="Tamanho da legenda">
       <button type="button" id="captionMinus" class="alt" aria-label="Diminuir tamanho da legenda">A−</button>
       <button type="button" id="captionPlus" class="alt" aria-label="Aumentar tamanho da legenda">A+</button>
+      <button type="button" id="captionBig" class="alt">⛶ Legenda grande</button>
+    </div>
+    <div id="suggestion" class="note hidden">
+      <span id="suggestionText"></span>
+      <div class="actions"><button type="button" id="suggestionUse" class="alt">Usar esta frase</button></div>
     </div>
     <label for="typed">Digitar para testar sem microfone</label>
     <textarea id="typed" class="field" rows="2" maxlength="500" placeholder="Experimente: cachorro; ou uma frase com cachorro"></textarea>
@@ -141,6 +165,7 @@ details.panel summary{cursor:pointer;font-size:18px;font-weight:800;min-height:4
     <p class="metric" id="origin">Nenhum sinal ativo</p>
     <div class="actions">
       <button type="button" id="focus" class="alt" aria-pressed="false">⛶ Ampliar sinalizante</button>
+      <button type="button" id="fullscreen" class="alt">Tela cheia</button>
       <button type="button" id="replay" class="alt">↺ Repetir sinal</button>
       <button type="button" id="next" class="alt">⏭ Próximo</button>
       <button type="button" id="pause" class="alt" aria-pressed="false">⏸ Pausar fila</button>
@@ -154,6 +179,7 @@ details.panel summary{cursor:pointer;font-size:18px;font-weight:800;min-height:4
     </select>
     <p class="metric" id="coverage" aria-live="polite">Cobertura: somente vídeos cadastrados</p>
     <p class="metric" id="queue" aria-live="polite">Fila vazia.</p>
+    <video id="preloadVideo" preload="auto" muted playsinline aria-hidden="true" tabindex="-1"></video>
   </section>
 
   <section class="panel wide" aria-labelledby="h-biblioteca">
@@ -164,9 +190,11 @@ details.panel summary{cursor:pointer;font-size:18px;font-weight:800;min-height:4
       <button type="button" class="alt filterBtn" data-filter="all" aria-pressed="true">Todos</button>
       <button type="button" class="alt filterBtn" data-filter="real" aria-pressed="false">▶ Com vídeo</button>
       <button type="button" class="alt filterBtn" data-filter="planned" aria-pressed="false">○ Planejados</button>
+      <button type="button" class="alt filterBtn" data-filter="fav" aria-pressed="false">★ Favoritos</button>
     </div>
     <p class="metric" id="stats"></p>
     <p class="subtle">🟢 Verde: vídeo disponível. Cinza: termo planejado, ainda sem sinal. Para outros termos, é necessário incorporar vídeos autênticos com direitos de uso.</p>
+    <p class="metric" id="recentWrap">Recentes: <span id="recentList">nenhum sinal reproduzido ainda.</span></p>
     <div id="catalog" class="list"></div>
     <p class="metric" id="storageInfo"></p>
   </section>
@@ -174,6 +202,13 @@ details.panel summary{cursor:pointer;font-size:18px;font-weight:800;min-height:4
   <section class="panel" aria-labelledby="h-responder">
     <h2 id="h-responder">4 · Responder por voz</h2>
     <p class="subtle">Para a conversa ir nos dois sentidos: escreva (ou toque numa frase) e o aparelho fala em português para a pessoa ouvinte.</p>
+    <label for="phraseCategory">Categoria das frases rápidas</label>
+    <select id="phraseCategory" class="field">
+      <option value="atendimento" selected>Atendimento</option>
+      <option value="saude">Saúde</option>
+      <option value="escola">Escola</option>
+      <option value="emergencia">Emergência</option>
+    </select>
     <div class="actions" id="quickPhrases" aria-label="Frases rápidas"></div>
     <label for="replyText">Sua resposta</label>
     <textarea id="replyText" class="field" rows="3" maxlength="500" placeholder="Ex.: Pode repetir mais devagar, por favor?"></textarea>
@@ -189,6 +224,18 @@ details.panel summary{cursor:pointer;font-size:18px;font-weight:800;min-height:4
       <button type="button" id="stopSpeak" class="alt">■ Parar voz</button>
     </div>
     <p class="metric" id="ttsStatus" role="status" aria-live="polite"></p>
+    <h3>Soletrar nome ou palavra</h3>
+    <p class="subtle">Mostra letra por letra em tamanho grande, para nomes e palavras sem sinal cadastrado. Não é datilologia em Libras; é apoio visual de leitura.</p>
+    <label for="spellText">Nome ou palavra</label>
+    <input class="field" id="spellText" maxlength="40" placeholder="Ex.: Nailson">
+    <div class="spell-display" aria-live="polite">
+      <div class="spell-letter" id="spellLetter">–</div>
+      <div class="metric" id="spellInfo">Digite e toque em Soletrar.</div>
+    </div>
+    <div class="actions">
+      <button type="button" id="spellPlay">▶ Soletrar</button>
+      <button type="button" id="spellStop" class="alt">■ Parar</button>
+    </div>
     <small class="subtle">A voz é a do aparelho/navegador e pode usar serviço online, conforme a voz escolhida pelo sistema.</small>
   </section>
 
@@ -282,12 +329,17 @@ details.panel summary{cursor:pointer;font-size:18px;font-weight:800;min-height:4
     <p class="subtle">Termos planejados são uma lista de trabalho, não uma promessa de cobertura. Antes de uso público ou comercial, valide cada sinal, a licença de cada vídeo e o contexto de uso com pessoas surdas fluentes e intérpretes.</p>
   </section>
 </main>
-<footer>© 2026 Nailson Rodrigues de Lima · Versão 5.9.0 · Protótipo de apoio à acessibilidade · Não substitui intérprete profissional</footer>
+<footer>© 2026 Nailson Rodrigues de Lima · Versão 5.10.0 · Protótipo de apoio à acessibilidade · Não substitui intérprete profissional</footer>
+
+<div id="captionOverlay" class="hidden" role="dialog" aria-modal="true" aria-label="Legenda grande">
+  <p id="captionOverlayText">Aguardando fala…</p>
+  <button type="button" id="captionOverlayClose" class="alt">Fechar (Esc)</button>
+</div>
 
 <script>
 (() => {
 'use strict';
-const VERSION = '5.9.0';
+const VERSION = '5.10.0';
 const $ = id => document.getElementById(id);
 const norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 
@@ -327,6 +379,28 @@ let queue = [], paused = false, active = false, revision = 0, lastItem = null, s
 let interimTimer = 0, earlyCounts = new Map(), rec = null, requested = false, running = false;
 let restarts = 0, backoff = null, history = [], localURLs = new Set();
 let testStream = null, audioCtx = null, animation = 0, catalogFilter = 'all', previewURL = '';
+let favorites = new Set(), recents = [];
+try { favorites = new Set(JSON.parse(localStorage.getItem('libras-favoritos') || '[]')); } catch (e) {}
+try { recents = JSON.parse(localStorage.getItem('libras-recentes') || '[]').filter(x => typeof x === 'string').slice(0, 8); } catch (e) {}
+function saveFavorites() { try { localStorage.setItem('libras-favoritos', JSON.stringify([...favorites])); } catch (e) {} }
+function renderRecents() {
+  const root = $('recentList');
+  root.replaceChildren();
+  if (!recents.length) { root.textContent = 'nenhum sinal reproduzido ainda.'; return; }
+  for (const word of recents) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip real';
+    b.textContent = '▶ ' + word;
+    b.onclick = () => process(word);
+    root.appendChild(b);
+  }
+}
+function noteRecent(word) {
+  recents = [word, ...recents.filter(w => canonicalKey(w) !== canonicalKey(word))].slice(0, 8);
+  try { localStorage.setItem('libras-recentes', JSON.stringify(recents)); } catch (e) {}
+  renderRecents();
+}
 
 const status = t => { $('status').textContent = t; };
 const formStatus = t => { $('formStatus').textContent = t; };
@@ -342,6 +416,7 @@ function catalog() {
     const has = library.has(canonicalKey(word));
     if (catalogFilter === 'real' && !has) return false;
     if (catalogFilter === 'planned' && has) return false;
+    if (catalogFilter === 'fav' && !(has && favorites.has(canonicalKey(word)))) return false;
     return norm(word).includes(query);
   }).sort((a, b) => Number(library.has(canonicalKey(b))) - Number(library.has(canonicalKey(a))) || a.localeCompare(b, 'pt-BR'));
   const withVideo = [...plannedKeys].filter(k => library.has(k)).length;
@@ -364,7 +439,25 @@ function catalog() {
     b.textContent = (entry ? '▶ ' : '○ ') + word;
     b.setAttribute('aria-label', entry ? `Reproduzir vídeo de ${word}` : `${word}: vídeo não disponível`);
     b.onclick = () => entry ? process(word) : status(`O termo “${word}” ainda não possui vídeo de Libras cadastrado.`);
-    root.appendChild(b);
+    const wrap = document.createElement('span');
+    wrap.className = 'termWrap';
+    wrap.appendChild(b);
+    if (entry) {
+      const key = canonicalKey(word);
+      const star = document.createElement('button');
+      star.type = 'button';
+      star.className = 'favBtn';
+      star.textContent = favorites.has(key) ? '★' : '☆';
+      star.setAttribute('aria-pressed', String(favorites.has(key)));
+      star.setAttribute('aria-label', (favorites.has(key) ? 'Remover dos favoritos: ' : 'Favoritar: ') + word);
+      star.onclick = () => {
+        if (favorites.has(key)) favorites.delete(key); else favorites.add(key);
+        saveFavorites();
+        catalog();
+      };
+      wrap.appendChild(star);
+    }
+    root.appendChild(wrap);
   }
 }
 $('search').addEventListener('input', catalog);
@@ -393,6 +486,13 @@ function historyDraw() {
 }
 function queueDraw() {
   $('queue').textContent = queue.length ? 'A seguir: ' + queue.map(x => x.word).join(' → ') : 'Fila vazia.';
+  const pre = $('preloadVideo');
+  const nextUrl = queue.length ? queue[0].url : '';
+  if (pre && pre.dataset.url !== nextUrl) {
+    pre.dataset.url = nextUrl;
+    if (nextUrl) { pre.src = nextUrl; pre.load(); }
+    else { pre.removeAttribute('src'); pre.load(); }
+  }
 }
 function clearStall() { clearTimeout(stallTimer); stallTimer = 0; }
 function clearScreen() {
@@ -421,6 +521,7 @@ function step() {
   }
   active = true;
   lastItem = item;
+  noteRecent(item.word);
   const token = ++revision;
   $('current').textContent = item.word.toUpperCase();
   const reviewInfo = [item.review, item.variant, item.validator ? 'revisão: ' + item.validator : ''].filter(Boolean).join(' · ');
@@ -474,8 +575,12 @@ function process(text, spoken = false, confidence = null) {
   text = String(text || '').trim();
   if (!text) return;
   $('transcript').textContent = text;
+  $('captionOverlayText').textContent = text;
+  $('suggestion').classList.add('hidden');
   $('interim').textContent = '';
-  $('recogInfo').textContent = (spoken && confidence) ? `Confiança do reconhecimento: ${Math.round(confidence * 100)}%. Confira a legenda antes de confiar no sinal.` : '';
+  $('recogInfo').textContent = (spoken && confidence)
+    ? `Qualidade da escuta: ${confidence >= 0.8 ? 'boa' : confidence >= 0.5 ? 'média' : 'baixa — aproxime-se do aparelho e reduza o ruído'} (confiança ${Math.round(confidence * 100)}%). Confira a legenda antes de confiar no sinal.`
+    : '';
   history.push({ time: formatTime(), text });
   if (history.length > MAX_HISTORY) history = history.slice(-MAX_HISTORY);
   historyDraw();
@@ -560,7 +665,32 @@ function applyCaption() {
 $('captionMinus').onclick = () => { captionSize = Math.max(19, captionSize - 3); applyCaption(); };
 $('captionPlus').onclick = () => { captionSize = Math.min(42, captionSize + 3); applyCaption(); };
 applyCaption();
-
+$('captionBig').onclick = () => {
+  $('captionOverlayText').textContent = $('transcript').textContent;
+  $('captionOverlay').classList.remove('hidden');
+  $('captionOverlayClose').focus();
+};
+$('captionOverlayClose').onclick = () => {
+  $('captionOverlay').classList.add('hidden');
+  $('captionBig').focus();
+};
+$('fullscreen').onclick = () => {
+  const viewer = $('viewer');
+  if (viewer.requestFullscreen) viewer.requestFullscreen().catch(() => $('focus').click());
+  else $('focus').click();
+};
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('captionOverlay').classList.contains('hidden')) {
+    $('captionOverlay').classList.add('hidden');
+    return;
+  }
+  if (!e.altKey || e.ctrlKey || e.metaKey) return;
+  const k = e.key.toLowerCase();
+  if (k === 'm') { e.preventDefault(); requested ? $('stop').click() : $('start').click(); }
+  else if (k === 'r') { e.preventDefault(); $('replay').click(); }
+  else if (k === 'n') { e.preventDefault(); $('next').click(); }
+  else if (k === 'l') { e.preventDefault(); $('captionBig').click(); }
+}); 
 /* Biblioteca local (IndexedDB). Nome do banco mantido das versões anteriores para não perder vídeos já salvos. */
 let db = null;
 const openDB = () => new Promise(resolve => {
@@ -752,15 +882,26 @@ $('backupImport').addEventListener('change', async () => {
 });
 
 /* Responder por voz (texto -> fala) */
-const quickPhrases = ['Olá, tudo bem?', 'Pode repetir mais devagar, por favor?', 'Não entendi. Pode escrever?', 'Um momento, por favor.', 'Obrigado pela ajuda.', 'Preciso de um intérprete de Libras.'];
-for (const phrase of quickPhrases) {
-  const b = document.createElement('button');
-  b.type = 'button';
-  b.className = 'chip';
-  b.textContent = phrase;
-  b.onclick = () => { $('replyText').value = phrase; replyCount(); $('speak').focus(); };
-  $('quickPhrases').appendChild(b);
+const quickPhrases = {
+  atendimento: ['Olá, tudo bem?', 'Pode repetir mais devagar, por favor?', 'Não entendi. Pode escrever?', 'Um momento, por favor.', 'Obrigado pela ajuda.', 'Preciso de um intérprete de Libras.'],
+  saude: ['Estou com dor aqui.', 'Tomo este remédio.', 'Preciso de um intérprete de Libras.', 'Pode escrever as orientações?', 'Estou me sentindo mal.'],
+  escola: ['Não entendi a atividade.', 'Pode repetir a explicação?', 'Preciso da legenda da aula.', 'Posso entregar amanhã?', 'Pode escrever no quadro?'],
+  emergencia: ['Preciso de ajuda agora.', 'Chame uma ambulância, por favor.', 'Estou com dor.', 'Sou uma pessoa surda. Preciso de comunicação acessível.', 'Ligue para este número, por favor.']
+};
+function renderPhrases() {
+  const root = $('quickPhrases');
+  root.replaceChildren();
+  for (const phrase of quickPhrases[$('phraseCategory').value] || quickPhrases.atendimento) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.textContent = phrase;
+    b.onclick = () => { $('replyText').value = phrase; replyCount(); $('speak').focus(); };
+    root.appendChild(b);
+  }
 }
+$('phraseCategory').onchange = renderPhrases;
+renderPhrases();
 function replyCount() { $('replyCount').textContent = String($('replyText').value.length); }
 $('replyText').addEventListener('input', replyCount);
 function pickVoice() {
@@ -792,6 +933,35 @@ $('speak').onclick = () => {
 $('stopSpeak').onclick = () => {
   if (window.speechSynthesis) speechSynthesis.cancel();
   $('ttsStatus').textContent = 'Voz parada.';
+};
+
+/* Soletrar nome/palavra em letras grandes (apoio visual, não é datilologia) */
+let spellTimer = 0;
+function spellStop() {
+  clearInterval(spellTimer);
+  spellTimer = 0;
+  $('spellPlay').textContent = '▶ Soletrar';
+}
+$('spellStop').onclick = () => { spellStop(); $('spellInfo').textContent = 'Soletração parada.'; };
+$('spellPlay').onclick = () => {
+  const word = $('spellText').value.trim().toUpperCase();
+  if (!word) { $('spellInfo').textContent = 'Digite um nome ou palavra antes de soletrar.'; return; }
+  spellStop();
+  const letters = [...word];
+  let i = 0;
+  const show = () => {
+    const ch = letters[i];
+    $('spellLetter').textContent = ch === ' ' ? '␣' : ch;
+    $('spellInfo').textContent = `${word} · letra ${i + 1} de ${letters.length}`;
+    i++;
+    if (i >= letters.length) {
+      spellStop();
+      $('spellInfo').textContent = `${word} · soletração concluída.`;
+    }
+  };
+  $('spellPlay').textContent = '▶ Soletrando…';
+  show();
+  if (letters.length > 1) spellTimer = setInterval(show, 900);
 };
 
 /* Teste de microfone */
@@ -856,7 +1026,7 @@ function recStart() {
   rec.lang = 'pt-BR';
   rec.continuous = true;
   rec.interimResults = true;
-  rec.maxAlternatives = 1;
+  rec.maxAlternatives = 3;
   rec.onstart = () => {
     running = true;
     restarts = 0;
@@ -870,10 +1040,22 @@ function recStart() {
       if (e.results[i].isFinal) {
         clearTimeout(interimTimer);
         process(phrase, true, e.results[i][0] && e.results[i][0].confidence);
+        if (!extract(phrase).matched.length && e.results[i].length > 1) {
+          for (let a = 1; a < e.results[i].length; a++) {
+            const alt = (e.results[i][a] && e.results[i][a].transcript) || '';
+            if (alt && extract(alt).matched.length) {
+              $('suggestionText').textContent = 'Você quis dizer: “' + alt.trim() + '”?';
+              $('suggestionUse').onclick = () => process(alt);
+              $('suggestion').classList.remove('hidden');
+              break;
+            }
+          }
+        }
       } else part += phrase;
     }
     if (part) {
       $('interim').textContent = 'Ouvindo: ' + part;
+      if (!$('captionOverlay').classList.contains('hidden')) $('captionOverlayText').textContent = part;
       if ($('early').checked) {
         clearTimeout(interimTimer);
         const candidate = part;
@@ -955,6 +1137,7 @@ window.addEventListener('pagehide', () => {
 });
 
 catalog();
+renderRecents();
 queueDraw();
 historyDraw();
 buttons();
@@ -1111,7 +1294,7 @@ function downloadJSON(data, filename) {
 E('poseExport').onclick = () => {
   if (!poses.length) return msg('Adicione poses antes de exportar.');
   downloadJSON({
-    tipo:'DEMONSTRACAO_NAO_VALIDADA', versao:'5.9.0',
+    tipo:'DEMONSTRACAO_NAO_VALIDADA', versao:'5.10.0',
     aviso:'Animação ilustrativa. Não é sinal nem tradução de Libras.',
     nome: E('avatarTerm').value.trim(), poses
   }, 'avatar-demonstracao.json');

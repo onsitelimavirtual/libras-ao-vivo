@@ -1,5 +1,19 @@
 # Changelog — Libras Ao Vivo
 
+## 5.10.0 — 25/12/2026
+
+Lote de qualidade da conversa, a pedido do autor (“Pode melhorar a qualidade?”):
+
+- **Legenda grande** em tela cheia (botão e Alt+L), acompanhando fala provisória e final; Esc fecha.
+- **Qualidade da escuta** nomeada (boa/média/baixa) com orientação quando o reconhecimento está fraco.
+- **Sugestão de correção**: se a frase reconhecida não tem sinal e uma alternativa do reconhecimento tem, o sistema pergunta “Você quis dizer…?” sem trocar sozinho.
+- **Frases rápidas por categoria**: atendimento, saúde, escola e emergência.
+- **Soletrar nome/palavra** em letras grandes (apoio visual de leitura, explicitamente não é datilologia).
+- **Favoritos ★ e recentes** na biblioteca, persistidos no aparelho.
+- **Pré-carregamento do próximo vídeo** da fila e botão de tela cheia do sinalizante.
+- **Como usar em 30 segundos** e atalhos de teclado (Alt+M/R/N/L).
+- Testes ampliados para 51 verificações — que pegaram e corrigiram um erro de inserção dos novos botões antes da entrega.
+
 ## 5.9.0 — 25/12/2026
 
 Melhorias a partir da auditoria da 5.8.0, mantendo a regra central: nenhum gesto fabricado é apresentado como Libras.
