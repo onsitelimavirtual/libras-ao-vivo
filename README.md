@@ -1,4 +1,4 @@
-# Libras Ao Vivo 5.11.1
+# Libras Ao Vivo 5.12.0
 
 Aplicação web de apoio à comunicação: legenda ao vivo pelo reconhecimento de voz do navegador, reprodução de vídeos reais de sinais cadastrados, resposta por voz sintetizada e um laboratório de avatar SVG articulado.
 
@@ -41,3 +41,5 @@ node testes/testes.js
 - Instalação/offline cobre a casca do app; vídeo externo e serviços de voz podem exigir rede.
 
 © 2026 Nailson Rodrigues de Lima. Protótipo de apoio à acessibilidade, não substitui intérprete de Libras.
+
+Contador de acessos discreto no rodapé (total agregado no Supabase Painel-Lima-Virtual, sem IP nem cookie, no máximo 1x por sessão; fica oculto até o SQL de ativação ser executado).
