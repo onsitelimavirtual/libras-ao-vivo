@@ -7,10 +7,10 @@
 <meta name="description" content="Libras Ao Vivo: legenda ao vivo, vídeos reais de sinais cadastrados e resposta por voz. Protótipo de apoio à acessibilidade; não substitui intérprete de Libras.">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self' blob: https://upload.wikimedia.org; img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Libras Ao Vivo 5.11.0 • Legenda, vídeos reais e resposta por voz</title>
+<title>Libras Ao Vivo 5.11.1 • Legenda, vídeos reais e resposta por voz</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="canonical" href="https://libras-ao-vivo.limavirtual.com.br/">
-<meta property="og:title" content="Libras Ao Vivo 5.11.0">
+<meta property="og:title" content="Libras Ao Vivo 5.11.1">
 <meta property="og:description" content="Legenda ao vivo, vídeos reais de sinais cadastrados e resposta por voz. Protótipo de apoio à acessibilidade; não substitui intérprete de Libras.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://libras-ao-vivo.limavirtual.com.br/">
@@ -100,13 +100,15 @@ details.panel summary{cursor:pointer;font-size:18px;font-weight:800;min-height:4
 .counter-btn{min-height:96px;font-size:24px;font-weight:900;border-radius:16px;line-height:1.15}
 .counter-btn.urgent{background:#7a1f1f;border-color:#ff9c9c}
 .counter-btn.help{background:#6b5510;border-color:#fac167}
+.counter-viewer{background:#000;border:2px solid #2b5a73;border-radius:14px;padding:10px;margin:12px 0;text-align:center}
+#counterVideo{width:100%;max-height:40vh;border-radius:10px;background:#000}
 #counterChosen{font-size:26px;font-weight:800;text-align:center;min-height:36px;color:#fac167}
 @media print{button,details.panel{display:none!important}body{background:#fff;color:#000}.panel{border-color:#999;background:#fff}}
 </style>
 </head>
 <body>
 <header>
-  <h1>🤟 Libras Ao Vivo <span style="color:#90c5ff">5.11.0</span></h1>
+  <h1>🤟 Libras Ao Vivo <span style="color:#90c5ff">5.11.1</span></h1>
   <p>Legenda ao vivo → vídeo real do sinal, quando existir → resposta por voz</p>
   <span class="badge">Protótipo de apoio · não substitui intérprete de Libras</span>
 </header>
@@ -348,7 +350,7 @@ details.panel summary{cursor:pointer;font-size:18px;font-weight:800;min-height:4
     <p class="subtle">Termos planejados são uma lista de trabalho, não uma promessa de cobertura. Antes de uso público ou comercial, valide cada sinal, a licença de cada vídeo e o contexto de uso com pessoas surdas fluentes e intérpretes.</p>
   </section>
 </main>
-<footer>© 2026 Nailson Rodrigues de Lima · Versão 5.11.0 · Protótipo de apoio à acessibilidade · Não substitui intérprete profissional</footer>
+<footer>© 2026 Nailson Rodrigues de Lima · Versão 5.11.1 · Protótipo de apoio à acessibilidade · Não substitui intérprete profissional</footer>
 
 <div id="counterOverlay" class="hidden" role="dialog" aria-modal="true" aria-label="Modo balcão">
   <div class="counter-head">
@@ -363,6 +365,10 @@ details.panel summary{cursor:pointer;font-size:18px;font-weight:800;min-height:4
     <small class="subtle">O que foi falado</small>
     <p id="counterCaptionText">Aguardando fala…</p>
     <p class="metric" id="counterSignal"></p>
+  </div>
+  <div class="counter-viewer" aria-label="Sinalizante em vídeo">
+    <video id="counterVideo" class="hidden" muted playsinline preload="auto" aria-label="Vídeo do sinal em Libras no modo balcão"></video>
+    <p class="subtle" id="counterPlaceholder">🤟 O sinalizante em vídeo aparece aqui quando houver sinal cadastrado para a frase.</p>
   </div>
   <p id="counterChosen" aria-live="polite"></p>
   <div class="counter-grid" id="counterGrid" aria-label="Respostas visuais"></div>
@@ -388,7 +394,7 @@ details.panel summary{cursor:pointer;font-size:18px;font-weight:800;min-height:4
 <script>
 (() => {
 'use strict';
-const VERSION = '5.11.0';
+const VERSION = '5.11.1';
 const $ = id => document.getElementById(id);
 const norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 
@@ -552,6 +558,12 @@ function clearScreen() {
   v.pause();
   v.removeAttribute('src');
   v.load();
+  const cv = $('counterVideo');
+  cv.pause();
+  cv.removeAttribute('src');
+  cv.load();
+  cv.classList.add('hidden');
+  $('counterPlaceholder').classList.remove('hidden');
 }
 function enqueue(items) {
   const room = Math.max(0, MAX_QUEUE - queue.length - (active ? 1 : 0));
@@ -579,6 +591,13 @@ function step() {
   $('viewer').classList.add('show', 'loading');
   const v = $('video');
   v.src = item.url;
+  const cv = $('counterVideo');
+  cv.src = item.url;
+  cv.playbackRate = Number($('speed').value) || 1;
+  cv.classList.remove('hidden');
+  $('counterPlaceholder').classList.add('hidden');
+  $('counterSignal').textContent = 'Sinal em vídeo: ' + item.word;
+  cv.play().catch(() => {});
   v.playbackRate = Number($('speed').value) || 1;
   clearStall();
   stallTimer = setTimeout(() => {
@@ -1133,6 +1152,15 @@ for (const [label, phrase] of counterAnswers) {
 }
 $('counterOpen').onclick = () => {
   $('counterCaptionText').textContent = $('transcript').textContent;
+  const main = $('video');
+  const cv = $('counterVideo');
+  if (active && lastItem && main.src) {
+    if (cv.src !== main.src) cv.src = main.src;
+    cv.classList.remove('hidden');
+    $('counterPlaceholder').classList.add('hidden');
+    $('counterSignal').textContent = 'Sinal em vídeo: ' + lastItem.word;
+    cv.play().catch(() => {});
+  }
   $('counterOverlay').classList.remove('hidden');
   $('counterClose').focus();
 };
@@ -1468,7 +1496,7 @@ function downloadJSON(data, filename) {
 E('poseExport').onclick = () => {
   if (!poses.length) return msg('Adicione poses antes de exportar.');
   downloadJSON({
-    tipo:'DEMONSTRACAO_NAO_VALIDADA', versao:'5.11.0',
+    tipo:'DEMONSTRACAO_NAO_VALIDADA', versao:'5.11.1',
     aviso:'Animação ilustrativa. Não é sinal nem tradução de Libras.',
     nome: E('avatarTerm').value.trim(), poses
   }, 'avatar-demonstracao.json');
