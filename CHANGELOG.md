@@ -1,5 +1,15 @@
 # Changelog — Libras Ao Vivo
 
+## 5.11.0 — 25/12/2026
+
+Lote de utilidade no atendimento (modo balcão):
+
+- **Modo balcão** em tela cheia (botão na seção 1 e Alt+B): legenda grande do que foi falado, indicação do sinal em vídeo e escuta liga/desliga sem sair da tela.
+- **Respostas visuais**: 13 botões grandes (Sim, Não, Não entendi, Pode repetir, Pode escrever, Um momento, Obrigado, Ajuda, Banheiro, Água, Dor, Socorro, Intérprete) que mostram e falam a frase ao toque, sem precisar digitar; campo de digitação continua disponível.
+- **Chamar intérprete**: contato da instituição (link de vídeo/WhatsApp ou telefone) configurado uma vez e salvo no aparelho; sem contato, o sistema orienta configurar.
+- **Termos pedidos sem vídeo**: contagem local dos termos procurados sem biblioteca, exportável em CSV para orientar o próximo lote de sinais; guarda só termo e contagem, nunca a conversa, com opção de desligar e limpar.
+- Testes ampliados para 60 verificações.
+
 ## 5.10.0 — 25/12/2026
 
 Lote de qualidade da conversa, a pedido do autor (“Pode melhorar a qualidade?”):

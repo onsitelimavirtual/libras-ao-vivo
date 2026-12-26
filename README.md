@@ -1,4 +1,4 @@
-# Libras Ao Vivo 5.10.0
+# Libras Ao Vivo 5.11.0
 
 Aplicação web de apoio à comunicação: legenda ao vivo pelo reconhecimento de voz do navegador, reprodução de vídeos reais de sinais cadastrados, resposta por voz sintetizada e um laboratório de avatar SVG articulado.
 
@@ -12,9 +12,10 @@ Hoje a biblioteca traz 1 exemplo externo de referência (“cachorro”, Wikimed
 
 Publique a pasta em HTTPS (necessário para microfone e instalação como app) e abra `index.html`.
 
+0. **Modo balcão** (botão na seção 1 ou Alt+B) — tela de conversa de dois sentidos: legenda grande do que foi falado, **respostas visuais** em botões grandes (Sim, Não, Não entendi, Pode escrever, Ajuda, Dor, Socorro, Intérprete…) que falam a frase ao toque, campo para digitar e botão **Chamar intérprete** (link/telefone da instituição salvo no aparelho).
 1. **Escuta e legendas** — inicie a escuta ou digite para testar. A legenda mostra o que foi reconhecido, com qualidade da escuta e modo **legenda grande** em tela cheia; confira antes de confiar. Se o reconhecimento errar e uma alternativa tiver sinal cadastrado, o sistema sugere a frase — sem trocar sozinho.
 2. **Sinalização real em vídeo** — reproduz, em fila, os vídeos dos termos encontrados. Dá para ampliar, tela cheia, repetir, pular, pausar, limpar a fila e ajustar a velocidade. O próximo vídeo da fila é pré-carregado.
-3. **Biblioteca de sinais** — busca, filtros (todos / com vídeo / planejados / favoritos ★) e sinais recentes.
+3. **Biblioteca de sinais** — busca, filtros (todos / com vídeo / planejados / favoritos ★), sinais recentes e **termos pedidos sem vídeo** (contagem local, exportável, para orientar o próximo lote de sinais; pode desligar e limpar).
 4. **Responder por voz** — escreva ou toque numa frase rápida (atendimento, saúde, escola, emergência) e o aparelho fala em português. Inclui **soletrar** nome/palavra em letras grandes (apoio visual, não é datilologia).
 5. **Ampliar biblioteca** — cadastre vídeos MP4/WebM/OGV de até 40 MB com autoria/licença obrigatórias, revisão linguística e variante. Os vídeos ficam no IndexedDB deste navegador; **exporte o backup** para não perdê-los.
 6. **Avatar articulado** — laboratório recolhido, apenas demonstrativo.
