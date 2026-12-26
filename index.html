@@ -7,10 +7,10 @@
 <meta name="description" content="Libras Ao Vivo: legenda ao vivo, vídeos reais de sinais cadastrados e resposta por voz. Protótipo de apoio à acessibilidade; não substitui intérprete de Libras.">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self' blob: https://upload.wikimedia.org; img-src 'self' data: blob:; connect-src 'self' https://piagfpnjiwpngbikkkfp.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Libras Ao Vivo 5.12.2 • Legenda, vídeos reais e resposta por voz</title>
+<title>Libras Ao Vivo 5.12.3 • Legenda, vídeos reais e resposta por voz</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="canonical" href="https://libras-ao-vivo.limavirtual.com.br/">
-<meta property="og:title" content="Libras Ao Vivo 5.12.2">
+<meta property="og:title" content="Libras Ao Vivo 5.12.3">
 <meta property="og:description" content="Legenda ao vivo, vídeos reais de sinais cadastrados e resposta por voz. Protótipo de apoio à acessibilidade; não substitui intérprete de Libras.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://libras-ao-vivo.limavirtual.com.br/">
@@ -108,7 +108,7 @@ details.panel summary{cursor:pointer;font-size:18px;font-weight:800;min-height:4
 </head>
 <body>
 <header>
-  <h1>🤟 Libras Ao Vivo <span style="color:#90c5ff">5.12.2</span></h1>
+  <h1>🤟 Libras Ao Vivo <span style="color:#90c5ff">5.12.3</span></h1>
   <p>Legenda ao vivo → vídeo real do sinal, quando existir → resposta por voz</p>
   <span class="badge">Protótipo de apoio · não substitui intérprete de Libras</span>
 </header>
@@ -350,7 +350,7 @@ details.panel summary{cursor:pointer;font-size:18px;font-weight:800;min-height:4
     <p class="subtle">Termos planejados são uma lista de trabalho, não uma promessa de cobertura. Antes de uso público ou comercial, valide cada sinal, a licença de cada vídeo e o contexto de uso com pessoas surdas fluentes e intérpretes.</p>
   </section>
 </main>
-<footer>© 2026 Nailson Rodrigues de Lima · Versão 5.12.2 · Protótipo de apoio à acessibilidade · Não substitui intérprete profissional<span id="accessCounter" hidden></span></footer>
+<footer>© 2026 Nailson Rodrigues de Lima · Versão 5.12.3 · Protótipo de apoio à acessibilidade · Não substitui intérprete profissional<span id="accessCounter" hidden></span></footer>
 
 <div id="counterOverlay" class="hidden" role="dialog" aria-modal="true" aria-label="Modo balcão">
   <div class="counter-head">
@@ -394,7 +394,7 @@ details.panel summary{cursor:pointer;font-size:18px;font-weight:800;min-height:4
 <script>
 (() => {
 'use strict';
-const VERSION = '5.12.2';
+const VERSION = '5.12.3';
 const $ = id => document.getElementById(id);
 const norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 
@@ -1504,7 +1504,7 @@ function downloadJSON(data, filename) {
 E('poseExport').onclick = () => {
   if (!poses.length) return msg('Adicione poses antes de exportar.');
   downloadJSON({
-    tipo:'DEMONSTRACAO_NAO_VALIDADA', versao:'5.12.2',
+    tipo:'DEMONSTRACAO_NAO_VALIDADA', versao:'5.12.3',
     aviso:'Animação ilustrativa. Não é sinal nem tradução de Libras.',
     nome: E('avatarTerm').value.trim(), poses
   }, 'avatar-demonstracao.json');
@@ -1575,7 +1575,7 @@ countMsg();
         if (attempt === 0) await new Promise(res => setTimeout(res, 2000));
       }
     }
-    el.hidden = true;
+    el.textContent = ' · contador indisponível agora';
   } catch (e) { /* contador oculto se algo inesperado falhar */ }
 })();
 </script>

@@ -1,4 +1,4 @@
-# Libras Ao Vivo 5.12.2
+# Libras Ao Vivo 5.12.3
 
 Aplicação web de apoio à comunicação: legenda ao vivo pelo reconhecimento de voz do navegador, reprodução de vídeos reais de sinais cadastrados, resposta por voz sintetizada e um laboratório de avatar SVG articulado.
 

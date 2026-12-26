@@ -1,5 +1,10 @@
 # Changelog — Libras Ao Vivo
 
+## 5.12.3 — 25/12/2026
+
+- Se o Supabase não responder mesmo após a nova tentativa, o rodapé mostra “contador indisponível agora” em vez de sumir sem explicação. Na conferência da V5.12.2 o total não apareceu e a leitura da função estourou 20s: lentidão do banco, não da página.
+- Testes ampliados para 67 verificações.
+
 ## 5.12.2 — 25/12/2026
 
 - Contador de acessos visível de verdade: o rodapé mostra “contando acessos…” enquanto espera, a leitura aguenta até 20 segundos (o Supabase estava levando 5s ou mais) e tenta uma segunda vez antes de desistir. Antes, a desistência em 8s fazia o contador sumir no celular do autor.
