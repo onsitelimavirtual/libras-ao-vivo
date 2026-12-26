@@ -1,5 +1,10 @@
 # Changelog — Libras Ao Vivo
 
+## 5.12.1 — 25/12/2026
+
+- Correção apontada pelo autor com foto do aparelho: o vídeo de exemplo “cachorro” tocava em **tela preta** no celular (arquivo original em OGV). O exemplo passou a usar a versão **WebM transcodificada pela própria Wikimedia**, com o OGV original como reserva automática em caso de falha. Crédito e licença inalterados.
+- Testes ampliados para 65 verificações.
+
 ## 5.12.0 — 25/12/2026
 
 - **Contador de acessos** discreto no rodapé, no mesmo padrão dos outros sistemas do autor: total agregado no Supabase Painel-Lima-Virtual, sem terceiros, sem IP nem cookie, no máximo uma vez por sessão, nunca em iframe. Fica oculto e nada quebra até o SQL de ativação (4 partes) ser executado no projeto.

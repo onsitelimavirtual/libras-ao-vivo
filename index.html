@@ -7,10 +7,10 @@
 <meta name="description" content="Libras Ao Vivo: legenda ao vivo, vídeos reais de sinais cadastrados e resposta por voz. Protótipo de apoio à acessibilidade; não substitui intérprete de Libras.">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src 'self' blob: https://upload.wikimedia.org; img-src 'self' data: blob:; connect-src 'self' https://piagfpnjiwpngbikkkfp.supabase.co; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Libras Ao Vivo 5.12.0 • Legenda, vídeos reais e resposta por voz</title>
+<title>Libras Ao Vivo 5.12.1 • Legenda, vídeos reais e resposta por voz</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="canonical" href="https://libras-ao-vivo.limavirtual.com.br/">
-<meta property="og:title" content="Libras Ao Vivo 5.12.0">
+<meta property="og:title" content="Libras Ao Vivo 5.12.1">
 <meta property="og:description" content="Legenda ao vivo, vídeos reais de sinais cadastrados e resposta por voz. Protótipo de apoio à acessibilidade; não substitui intérprete de Libras.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://libras-ao-vivo.limavirtual.com.br/">
@@ -108,7 +108,7 @@ details.panel summary{cursor:pointer;font-size:18px;font-weight:800;min-height:4
 </head>
 <body>
 <header>
-  <h1>🤟 Libras Ao Vivo <span style="color:#90c5ff">5.12.0</span></h1>
+  <h1>🤟 Libras Ao Vivo <span style="color:#90c5ff">5.12.1</span></h1>
   <p>Legenda ao vivo → vídeo real do sinal, quando existir → resposta por voz</p>
   <span class="badge">Protótipo de apoio · não substitui intérprete de Libras</span>
 </header>
@@ -346,11 +346,11 @@ details.panel summary{cursor:pointer;font-size:18px;font-weight:800;min-height:4
 
   <section class="panel wide" aria-labelledby="h-fontes">
     <h2 id="h-fontes">7 · Fontes e créditos</h2>
-    <p>Exemplo de referência “cachorro”: Fred Maranhão (2007), Wikimedia Commons, CC BY-SA 3.0; <a href="https://commons.wikimedia.org/wiki/File:Libras-cachorro.ogv" target="_blank" rel="noopener noreferrer">ver arquivo e licença</a>. O exemplo usa vídeo externo e exige conexão, salvo se for integrado em instalação com mídia licenciada. A mídia não foi alterada.</p>
+    <p>Exemplo de referência “cachorro”: Fred Maranhão (2007), Wikimedia Commons, CC BY-SA 3.0; <a href="https://commons.wikimedia.org/wiki/File:Libras-cachorro.ogv" target="_blank" rel="noopener noreferrer">ver arquivo e licença</a>. O exemplo usa a versão transcodificada em WebM da própria Wikimedia (o arquivo original é OGV, que alguns celulares exibem em tela preta) e exige conexão, salvo se for integrado em instalação com mídia licenciada. O conteúdo da mídia não foi alterado.</p>
     <p class="subtle">Termos planejados são uma lista de trabalho, não uma promessa de cobertura. Antes de uso público ou comercial, valide cada sinal, a licença de cada vídeo e o contexto de uso com pessoas surdas fluentes e intérpretes.</p>
   </section>
 </main>
-<footer>© 2026 Nailson Rodrigues de Lima · Versão 5.12.0 · Protótipo de apoio à acessibilidade · Não substitui intérprete profissional<span id="accessCounter" hidden></span></footer>
+<footer>© 2026 Nailson Rodrigues de Lima · Versão 5.12.1 · Protótipo de apoio à acessibilidade · Não substitui intérprete profissional<span id="accessCounter" hidden></span></footer>
 
 <div id="counterOverlay" class="hidden" role="dialog" aria-modal="true" aria-label="Modo balcão">
   <div class="counter-head">
@@ -394,7 +394,7 @@ details.panel summary{cursor:pointer;font-size:18px;font-weight:800;min-height:4
 <script>
 (() => {
 'use strict';
-const VERSION = '5.12.0';
+const VERSION = '5.12.1';
 const $ = id => document.getElementById(id);
 const norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 
@@ -425,7 +425,7 @@ function stem(token) {
 const canonicalToken = token => variants[token] || variants[stem(token)] || stem(token);
 const canonicalKey = text => norm(text).split(' ').filter(Boolean).map(canonicalToken).join(' ');
 
-const EXAMPLE = { word:'cachorro', url:'https://upload.wikimedia.org/wikipedia/commons/d/d3/Libras-cachorro.ogv', credit:'Fred Maranhão · Wikimedia Commons · CC BY-SA 3.0', review:'exemplo de referência', variant:'', validator:'', external:true, blob:null };
+const EXAMPLE = { word:'cachorro', url:'https://upload.wikimedia.org/wikipedia/commons/transcoded/d/d3/Libras-cachorro.ogv/Libras-cachorro.ogv.480p.vp9.webm', fallbackUrl:'https://upload.wikimedia.org/wikipedia/commons/d/d3/Libras-cachorro.ogv', credit:'Fred Maranhão · Wikimedia Commons · CC BY-SA 3.0', review:'exemplo de referência', variant:'', validator:'', external:true, blob:null };
 const library = new Map();
 library.set(canonicalKey(EXAMPLE.word), { ...EXAMPLE });
 
@@ -610,6 +610,14 @@ function step() {
   v.onended = () => finish(token);
   v.onerror = () => {
     if (token !== revision) return;
+    if (item.fallbackUrl && v.src !== item.fallbackUrl) {
+      v.src = item.fallbackUrl;
+      const cv2 = $('counterVideo');
+      cv2.src = item.fallbackUrl;
+      cv2.play().catch(() => {});
+      v.play().catch(() => {});
+      return;
+    }
     status('Falha na reprodução de ' + item.word + '. Verifique conexão e compatibilidade do vídeo.');
     finish(token);
   };
@@ -1496,7 +1504,7 @@ function downloadJSON(data, filename) {
 E('poseExport').onclick = () => {
   if (!poses.length) return msg('Adicione poses antes de exportar.');
   downloadJSON({
-    tipo:'DEMONSTRACAO_NAO_VALIDADA', versao:'5.12.0',
+    tipo:'DEMONSTRACAO_NAO_VALIDADA', versao:'5.12.1',
     aviso:'Animação ilustrativa. Não é sinal nem tradução de Libras.',
     nome: E('avatarTerm').value.trim(), poses
   }, 'avatar-demonstracao.json');
