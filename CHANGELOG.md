@@ -1,5 +1,10 @@
 # Changelog — Libras Ao Vivo
 
+## 5.12.2 — 25/12/2026
+
+- Contador de acessos visível de verdade: o rodapé mostra “contando acessos…” enquanto espera, a leitura aguenta até 20 segundos (o Supabase estava levando 5s ou mais) e tenta uma segunda vez antes de desistir. Antes, a desistência em 8s fazia o contador sumir no celular do autor.
+- Testes ampliados para 66 verificações.
+
 ## 5.12.1 — 25/12/2026
 
 - Correção apontada pelo autor com foto do aparelho: o vídeo de exemplo “cachorro” tocava em **tela preta** no celular (arquivo original em OGV). O exemplo passou a usar a versão **WebM transcodificada pela própria Wikimedia**, com o OGV original como reserva automática em caso de falha. Crédito e licença inalterados.
