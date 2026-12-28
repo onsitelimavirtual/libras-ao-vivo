@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reconhecimento de sinais — protótipo experimental · Libras Ao Vivo</title>
+<meta name="description" content="Protótipo experimental de reconhecimento de poucos sinais de Libras pela câmera, com confirmação humana. Não é tradução automática nem substitui intérprete.">
+<style>
+:root{--navy:#102348;--teal:#155e52;--gold:#fac167;--light:#eaf1f8;--ink:#172033;--gray:#444c5c}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--light);color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:22px 18px;border-bottom:6px solid var(--gold)}
+header h1{margin:0 0 6px;font-size:1.55rem}header p{margin:0;opacity:.92;line-height:1.45}
+main{max-width:920px;margin:0 auto;padding:18px}
+.card{background:#fff;border-radius:16px;padding:18px;margin:0 0 16px;box-shadow:0 2px 10px rgba(16,35,72,.08)}
+h2{margin:0 0 10px;color:var(--navy);font-size:1.2rem}p{line-height:1.55;color:var(--gray)}
+.stage{position:relative;background:#0b1526;border-radius:14px;overflow:hidden;aspect-ratio:4/3}
+video,canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+video{transform:scaleX(-1)}canvas{transform:scaleX(-1)}
+.badge{position:absolute;left:12px;top:12px;background:rgba(16,35,72,.88);color:#fff;padding:8px 12px;border-radius:999px;font-weight:700}
+.count{position:absolute;inset:0;display:none;align-items:center;justify-content:center;font-size:6rem;font-weight:800;color:#fff;text-shadow:0 3px 18px #000}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+button{border:0;border-radius:12px;padding:14px 18px;font-size:1rem;font-weight:700;cursor:pointer;background:var(--teal);color:#fff}
+button.secondary{background:#dbe7f3;color:var(--navy)}button.gold{background:var(--gold);color:var(--navy)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.signs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.sign{border:2px solid #cfdce9;background:#fff;color:var(--navy);padding:16px 10px}
+.sign[aria-pressed="true"]{border-color:var(--teal);background:#e4f2ee}
+.sign small{display:block;font-weight:600;color:var(--gray);margin-top:5px}
+.result{font-size:1.35rem;font-weight:800;color:var(--navy);line-height:1.4}
+.warn{border-left:6px solid var(--gold);background:#fff8ea}
+footer{text-align:center;color:var(--gray);padding:8px 18px 28px;line-height:1.5}
+a{color:var(--teal);font-weight:700}
+</style>
+</head>
+<body>
+<header>
+<h1>🤟 Reconhecimento de sinais — protótipo experimental</h1>
+<p>Ensine poucos sinais à câmera e teste o reconhecimento com confirmação humana. Não é tradução automática de Libras e não substitui intérprete.</p>
+</header>
+<main>
+<section class="card">
+<h2>1 · Câmera</h2>
+<div class="stage">
+<video id="video" playsinline muted></video>
+<canvas id="overlay"></canvas>
+<div class="badge" id="badge">Câmera desligada</div>
+<div class="count" id="count"></div>
+</div>
+<div class="row">
+<button id="startCam">Ligar câmera</button>
+<button id="stopCam" class="secondary" disabled>Desligar</button>
+</div>
+<p id="status" role="status" aria-live="polite">A imagem fica no aparelho: o protótipo guarda apenas pontos das mãos dos exemplos ensinados, nunca o vídeo.</p>
+</section>
+
+<section class="card">
+<h2>2 · Escolha o sinal</h2>
+<div class="signs" id="signs"></div>
+<p>Para ensinar bem: fique de frente, cintura para cima, mãos e rosto no quadro, luz na frente. Grave pelo menos <strong>3 exemplos de cada sinal</strong>, variando um pouco a posição.</p>
+<div class="row">
+<button id="teach" class="gold" disabled>Ensinar este sinal (3s)</button>
+<button id="recognize" disabled>Reconhecer sinal (3s)</button>
+<button id="clear" class="secondary">Apagar exemplos</button>
+</div>
+</section>
+
+<section class="card" aria-live="polite">
+<h2>3 · Resultado com confirmação</h2>
+<p class="result" id="result">Nenhum reconhecimento ainda.</p>
+<p id="detail">O sistema apenas sugere. Quem confirma é a pessoa surda.</p>
+<div class="row">
+<button id="confirmYes" disabled>SIM, é isso — falar</button>
+<button id="confirmNo" class="secondary" disabled>NÃO — tentar de novo</button>
+</div>
+</section>
+
+<section class="card warn">
+<h2>Limites honestos deste protótipo</h2>
+<p>Ele reconhece somente os sinais ensinados neste aparelho, comparando o movimento das mãos com os exemplos gravados. Não entende Libras contínua, não lê expressão facial gramatical e pode errar com outra pessoa, outra luz ou outra variante regional. Serve para provar o conceito e medir acertos — a versão séria precisa de muitos exemplos gravados e validados com a comunidade surda.</p>
+<p><a href="./">Voltar ao Libras Ao Vivo</a></p>
+</section>
+</main>
+<footer>Copyright: Nailson Rodrigues de Lima · Protótipo experimental de apoio à acessibilidade</footer>
+
+<script src="https://unpkg.com/@mediapipe/camera_utils@0.3.1675466862/camera_utils.js"></script>
+<script src="https://unpkg.com/@mediapipe/hands@0.4.1675469240/hands.js"></script>
+<script>
+(function(){
+'use strict';
+var SIGNS=['AJUDA','DOR','BANHEIRO','SOCORRO','SIM','NÃO'];
+var KEY='libras-reconhecimento-exemplos-v1';
+var selected='AJUDA', examples={}, stream=null, camera=null, hands=null;
+var capturing=null, frames=[], lastLandmarks=null, suggestion=null;
+try{examples=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){examples={};}
+function $(id){return document.getElementById(id);}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(examples));}catch(e){}}
+function count(sign){return (examples[sign]||[]).length;}
+function total(){return SIGNS.reduce(function(a,s){return a+count(s);},0);}
+function renderSigns(){
+  var box=$('signs'); box.innerHTML='';
+  SIGNS.forEach(function(sign){
+    var b=document.createElement('button'); b.className='sign'; b.type='button';
+    b.setAttribute('aria-pressed',sign===selected?'true':'false');
+    b.innerHTML=sign+'<small>'+count(sign)+' exemplo(s)</small>';
+    b.onclick=function(){selected=sign;renderSigns();status('Sinal escolhido: '+sign+'.');};
+    box.appendChild(b);
+  });
+  $('recognize').disabled=!stream||total()<2;
+}
+function status(msg){$('status').textContent=msg;}
+function badge(msg){$('badge').textContent=msg;}
+function feature(landmarksList){
+  // Até duas mãos; coordenadas relativas ao pulso, com escala pela mão.
+  var handsOut=[[],[]];
+  (landmarksList||[]).slice(0,2).forEach(function(hand,hi){
+    var wrist=hand[0], mid=hand[9];
+    var scale=Math.hypot(mid.x-wrist.x,mid.y-wrist.y)||0.001;
+    hand.forEach(function(p){
+      handsOut[hi].push((p.x-wrist.x)/scale,(p.y-wrist.y)/scale,((p.z||0)-(wrist.z||0))/scale);
+    });
+    // Posição do pulso no quadro também importa (sinal perto do rosto × cintura).
+    handsOut[hi].push(wrist.x*2,wrist.y*2);
+  });
+  while(handsOut[0].length<65)handsOut[0].push(0);
+  while(handsOut[1].length<65)handsOut[1].push(0);
+  return handsOut[0].concat(handsOut[1]);
+}
+function resample(seq,n){
+  if(!seq.length)return [];
+  var out=[];
+  for(var i=0;i<n;i++){
+    var pos=i*(seq.length-1)/Math.max(1,n-1), lo=Math.floor(pos), hi=Math.min(seq.length-1,lo+1), t=pos-lo;
+    out.push(seq[lo].map(function(v,j){return v+(seq[hi][j]-v)*t;}));
+  }
+  return out;
+}
+function distance(a,b){
+  var sum=0,n=0;
+  for(var i=0;i<a.length;i++)for(var j=0;j<a[i].length;j++){var d=a[i][j]-b[i][j];sum+=d*d;n++;}
+  return Math.sqrt(sum/Math.max(1,n));
+}
+function classify(seq){
+  var probe=resample(seq,24), best=null;
+  SIGNS.forEach(function(sign){
+    (examples[sign]||[]).forEach(function(ex){
+      var d=distance(probe,ex);
+      if(!best||d<best.d)best={sign:sign,d:d};
+    });
+  });
+  if(!best)return null;
+  // Confiança heurística apenas para exibição; a confirmação humana decide.
+  best.confidence=Math.max(0,Math.min(99,Math.round(100-best.d*55)));
+  return best;
+}
+function draw(landmarksList){
+  var c=$('overlay'),v=$('video');
+  c.width=v.videoWidth||640;c.height=v.videoHeight||480;
+  var ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);
+  ctx.fillStyle='#fac167';
+  (landmarksList||[]).forEach(function(hand){
+    hand.forEach(function(p){ctx.beginPath();ctx.arc(p.x*c.width,p.y*c.height,5,0,Math.PI*2);ctx.fill();});
+  });
+}
+function onResults(results){
+  lastLandmarks=results.multiHandLandmarks||[];
+  draw(lastLandmarks);
+  badge(lastLandmarks.length?('Mãos detectadas: '+lastLandmarks.length):'Nenhuma mão no quadro');
+  if(capturing&&lastLandmarks.length)frames.push(feature(lastLandmarks));
+}
+async function startCamera(){
+  if(!window.Hands||!window.Camera){status('Não foi possível carregar o reconhecedor de mãos. Verifique a conexão e recarregue.');return;}
+  try{
+    hands=new Hands({locateFile:function(f){return 'https://unpkg.com/@mediapipe/hands@0.4.1675469240/'+f;}});
+    hands.setOptions({maxNumHands:2,modelComplexity:1,minDetectionConfidence:.6,minTrackingConfidence:.6});
+    hands.onResults(onResults);
+    camera=new Camera($('video'),{onFrame:async function(){await hands.send({image:$('video')});},width:640,height:480});
+    await camera.start(); stream=true;
+    $('startCam').disabled=true;$('stopCam').disabled=false;$('teach').disabled=false;
+    status('Câmera ligada. Escolha um sinal e toque em “Ensinar este sinal”.');
+    renderSigns();
+  }catch(e){status('Não foi possível ligar a câmera. Autorize o acesso e tente de novo.');}
+}
+function stopCamera(){
+  if(camera&&camera.stop)camera.stop();
+  var v=$('video'); if(v.srcObject){v.srcObject.getTracks().forEach(function(t){t.stop();});v.srcObject=null;}
+  stream=null;$('startCam').disabled=false;$('stopCam').disabled=true;$('teach').disabled=true;$('recognize').disabled=true;
+  badge('Câmera desligada');status('Câmera desligada.');
+}
+function capture(mode){
+  if(!stream)return;
+  frames=[];capturing=mode;suggestion=null;
+  $('teach').disabled=true;$('recognize').disabled=true;
+  $('confirmYes').disabled=true;$('confirmNo').disabled=true;
+  var n=3,countEl=$('count');countEl.style.display='flex';
+  status(mode==='teach'?('Prepare o sinal '+selected+'. A gravação começa após a contagem.'): 'Prepare o sinal. A leitura começa após a contagem.');
+  var timer=setInterval(function(){
+    countEl.textContent=n;n--;
+    if(n<0){
+      clearInterval(timer);countEl.textContent='●';
+      setTimeout(function(){
+        countEl.style.display='none';capturing=null;
+        $('teach').disabled=false;renderSigns();
+        finishCapture(mode);
+      },3000);
+    }
+  },700);
+}
+function finishCapture(mode){
+  if(frames.length<8){
+    $('result').textContent='Não consegui ler as mãos.';
+    $('detail').textContent='Aproxime-se, melhore a luz da frente e mantenha as mãos no quadro durante os 3 segundos.';
+    status('Leitura insuficiente: '+frames.length+' quadros com mãos.');
+    return;
+  }
+  var seq=resample(frames,24);
+  if(mode==='teach'){
+    examples[selected]=examples[selected]||[];examples[selected].push(seq);save();renderSigns();
+    $('result').textContent='Exemplo de '+selected+' guardado.';
+    $('detail').textContent='Agora são '+count(selected)+' exemplo(s) de '+selected+'. Grave pelo menos 3 de cada sinal antes de testar.';
+    status('Exemplo guardado só neste aparelho, sem vídeo.');
+  }else{
+    var best=classify(frames);
+    if(!best){$('result').textContent='Ainda não há exemplos ensinados.';return;}
+    suggestion=best;
+    $('result').textContent='Parece “'+best.sign+'”. É isso?';
+    $('detail').textContent='Semelhança estimada: '+best.confidence+'%. O sistema só sugere — confirme tocando SIM ou NÃO.';
+    $('confirmYes').disabled=false;$('confirmNo').disabled=false;
+    status('Reconhecimento concluído com '+frames.length+' quadros.');
+  }
+}
+$('startCam').onclick=startCamera;
+$('stopCam').onclick=stopCamera;
+$('teach').onclick=function(){capture('teach');};
+$('recognize').onclick=function(){capture('recognize');};
+$('clear').onclick=function(){
+  if(confirm('Apagar todos os exemplos ensinados neste aparelho?')){
+    examples={};save();renderSigns();$('result').textContent='Exemplos apagados.';$('detail').textContent='Ensine os sinais novamente para testar.';
+  }
+};
+$('confirmYes').onclick=function(){
+  if(!suggestion)return;
+  var text=suggestion.sign;
+  $('result').textContent='Confirmado: '+text;
+  $('detail').textContent='A frase foi falada para o atendente.';
+  $('confirmYes').disabled=true;$('confirmNo').disabled=true;
+  try{var u=new SpeechSynthesisUtterance(text);u.lang='pt-BR';speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}
+};
+$('confirmNo').onclick=function(){
+  suggestion=null;$('result').textContent='Entendido, não era isso.';
+  $('detail').textContent='Tente de novo ou ensine mais exemplos deste sinal.';
+  $('confirmYes').disabled=true;$('confirmNo').disabled=true;
+};
+renderSigns();
+})();
+</script>
+</body>
+</html>
